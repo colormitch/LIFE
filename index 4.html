@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#f5f5f7" />
+<title>LIFE</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --panel:rgba(255,255,255,0.72); --panel-solid:#ffffff;
+    --text:#1d1d1f; --muted:#6e6e73; --line:rgba(0,0,0,0.08);
+    --accent:#0071e3; --shadow:0 8px 30px rgba(0,0,0,0.08);
+    --radius:22px;
+    --chores:#ff9f0a; --work:#0071e3; --projects:#bf5af2; --social:#34c759; --health:#ff375f; --habit:#5e5ce6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000; --panel:rgba(28,28,30,0.72); --panel-solid:#1c1c1e;
+      --text:#f5f5f7; --muted:#98989d; --line:rgba(255,255,255,0.12);
+      --accent:#0a84ff; --shadow:0 8px 30px rgba(0,0,0,0.5);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.45;
+    -webkit-font-smoothing:antialiased; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  h1,h2,h3,h4{margin:0; font-weight:600; letter-spacing:-0.02em;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  a{color:var(--accent); text-decoration:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 16px 60px;}
+
+  /* Header */
+  header{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
+    background:var(--panel); border-bottom:1px solid var(--line);
+  }
+  .hbar{max-width:1180px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:14px;}
+  .logo{font-weight:700; font-size:22px; letter-spacing:0.14em; background:none; padding:6px 4px;}
+  .hspace{flex:1;}
+  .pill{
+    display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:500;
+    padding:8px 14px; border-radius:980px; background:var(--panel-solid); border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(0,0,0,0.04);
+  }
+  .pill.primary{background:var(--accent); color:#fff; border-color:transparent;}
+  .clock{font-variant-numeric:tabular-nums; font-weight:600; font-size:15px; letter-spacing:0.02em; color:var(--text); padding:0 4px;}
+  .clock small{color:var(--muted); font-weight:500; font-size:11px;}
+  @media (max-width:600px){ .clock{font-size:14px;} .clock small{display:none;} }
+  .dot{width:8px; height:8px; border-radius:50%; background:#ff453a;}
+  .dot.on{background:#30d158;}
+  .iconbtn{width:38px; height:38px; border-radius:50%; background:var(--panel-solid); border:1px solid var(--line);
+    display:inline-flex; align-items:center; justify-content:center; font-size:17px;}
+
+  /* Greeting */
+  .greet{padding:26px 4px 6px;}
+  .greet h1{font-size:34px; letter-spacing:-0.03em;}
+  .greet p{color:var(--muted); margin:4px 0 0; font-size:15px;}
+
+  /* Grid */
+  .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px; margin-top:18px;}
+  .tile{
+    grid-column:span 4; background:var(--panel-solid); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:18px; min-height:150px;
+    display:flex; flex-direction:column; transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .tile.clickable{cursor:pointer;}
+  .tile.clickable:hover{transform:translateY(-3px); box-shadow:0 14px 40px rgba(0,0,0,0.12);}
+  .span6{grid-column:span 6;} .span8{grid-column:span 8;} .span12{grid-column:span 12;} .span4{grid-column:span 4;}
+  .tile-h{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .tile-h .em{font-size:20px;}
+  .tile-h h3{font-size:17px; flex:1;}
+  .tile-h .cta{font-size:13px; color:var(--muted);}
+  .tbody{flex:1; overflow:hidden;}
+  .muted{color:var(--muted);}
+  .empty{color:var(--muted); font-size:14px; padding:8px 0;}
+
+  /* Schedule */
+  .sched-row{display:flex; gap:12px; padding:9px 0; border-bottom:1px solid var(--line);}
+  .sched-row:last-child{border-bottom:none;}
+  .sched-time{width:64px; flex-shrink:0; font-variant-numeric:tabular-nums; color:var(--muted); font-size:13px; padding-top:2px;}
+  .sched-body{flex:1; display:flex; align-items:center; gap:9px;}
+  .cbar{width:4px; align-self:stretch; border-radius:4px; min-height:20px;}
+  .sched-title{font-size:14px; font-weight:500;}
+  .sched-cat{font-size:11px; color:var(--muted);}
+
+  /* Tasks */
+  .task{display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid var(--line);}
+  .task:last-child{border-bottom:none;}
+  .check{width:20px; height:20px; border-radius:50%; border:2px solid var(--muted); flex-shrink:0; margin-top:2px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; color:#fff;}
+  .check.done{background:var(--accent); border-color:var(--accent);}
+  .task-main{flex:1; min-width:0;}
+  .task-title{font-size:14px;}
+  .task.done .task-title{text-decoration:line-through; color:var(--muted);}
+  .task-meta{display:flex; gap:6px; align-items:center; margin-top:3px; flex-wrap:wrap;}
+  .chip{font-size:11px; padding:2px 8px; border-radius:980px; background:var(--line); color:var(--text); font-weight:500;}
+  .chip.cat{color:#fff;}
+  .pri{font-size:11px; font-weight:700; letter-spacing:0.02em;}
+
+  /* Add task form */
+  .addbar{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+  select,input[type=text],input[type=number],textarea{
+    font-family:inherit; font-size:14px; color:var(--text); background:var(--bg);
+    border:1px solid var(--line); border-radius:12px; padding:10px 12px; outline:none;
+  }
+  select:focus,input:focus,textarea:focus{border-color:var(--accent);}
+  .addbar input[type=text]{flex:1; min-width:140px;}
+  .btn{background:var(--accent); color:#fff; border-radius:12px; padding:10px 16px; font-size:14px; font-weight:600;}
+  .btn.ghost{background:var(--panel-solid); color:var(--accent); border:1px solid var(--line);}
+  .btn.small{padding:7px 12px; font-size:13px;}
+
+  /* Learn / Upcoming lists */
+  .litem{display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); align-items:flex-start;}
+  .litem:last-child{border-bottom:none;}
+  .litem .em{font-size:16px;}
+  .date-badge{width:46px; flex-shrink:0; text-align:center; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:4px 0;}
+  .date-badge .d{font-size:17px; font-weight:700; line-height:1;}
+  .date-badge .m{font-size:10px; color:var(--muted); text-transform:uppercase;}
+
+  /* Food */
+  .food-scroll{display:flex; gap:12px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch;}
+  .recipe{width:150px; flex-shrink:0; cursor:pointer;}
+  .recipe .ph{width:150px; height:100px; border-radius:16px; background:var(--line) center/cover no-repeat; margin-bottom:7px;}
+  .recipe .rn{font-size:13px; font-weight:500; line-height:1.3;}
+
+  /* Habits */
+  .habit{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line);}
+  .habit:last-child{border-bottom:none;}
+  .habit .htime{margin-left:auto; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;}
+  .habit-check{width:24px; height:24px; border-radius:8px; border:2px solid var(--muted); display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:13px;}
+  .habit-check.done{background:var(--habit); border-color:var(--habit);}
+
+  /* Workout tile */
+  .wk-row{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px;}
+  .wk-row:last-child{border-bottom:none;}
+  .wk-row .v{color:var(--muted); font-variant-numeric:tabular-nums;}
+
+  /* Modal / detail view */
+  .overlay{position:fixed; inset:0; background:rgba(0,0,0,0.4); backdrop-filter:blur(4px); z-index:100; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:40px 16px;}
+  .overlay.show{display:flex;}
+  .sheet{width:100%; max-width:720px; background:var(--panel-solid); border-radius:26px; box-shadow:0 30px 80px rgba(0,0,0,0.4); padding:26px; margin:auto 0;}
+  .sheet-h{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .sheet-h h2{font-size:22px; flex:1;}
+  .closebtn{width:34px; height:34px; border-radius:50%; background:var(--bg); font-size:18px; display:inline-flex; align-items:center; justify-content:center;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:500;}
+  .field input,.field textarea,.field select{width:100%;}
+  .hint{font-size:12px; color:var(--muted); margin-top:5px; line-height:1.4;}
+  .divider{height:1px; background:var(--line); margin:18px 0;}
+
+  /* charts */
+  .bars{display:flex; align-items:flex-end; gap:6px; height:120px; margin-top:8px;}
+  .bar{flex:1; background:var(--accent); border-radius:6px 6px 0 0; min-height:3px; position:relative;}
+  .bar span{position:absolute; bottom:-20px; left:0; right:0; text-align:center; font-size:10px; color:var(--muted);}
+  .hist-ex{margin-bottom:18px;}
+  .hist-ex h4{font-size:15px; margin-bottom:8px;}
+
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:#1c1c1e; color:#fff; padding:12px 20px; border-radius:14px; font-size:14px; z-index:200; opacity:0; transition:all .25s ease; pointer-events:none;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  @media (prefers-color-scheme: dark){ .toast{background:#e5e5ea; color:#000;} }
+
+  /* responsive */
+  @media (max-width:900px){
+    .tile,.span4,.span6,.span8{grid-column:span 6;}
+    .span12{grid-column:span 12;}
+    .greet h1{font-size:28px;}
+  }
+  @media (max-width:600px){
+    .tile,.span4,.span6,.span8,.span12{grid-column:span 12;}
+    .hbar{padding:10px 14px;} .logo{font-size:20px;}
+    .pill span.lbl{display:none;}
+  }
+
+  /* ---- schedule: checkable rows, now-line, cap height ---- */
+  #scheduleBody{max-height:520px; overflow-y:auto;}
+  .sched-row{display:flex; gap:10px; align-items:center;}
+  .check.sm{width:20px; height:20px; font-size:11px; cursor:pointer;}
+  .sched-row.sdone .sched-title{color:var(--muted);}
+  .sched-row.struck .sched-title{text-decoration:line-through; color:var(--muted);}
+  .now-line{display:flex; align-items:center; gap:8px; margin:2px 0; padding-left:2px;}
+  .now-line::after{content:""; flex:1; height:2px; background:#ff453a; border-radius:2px;}
+  .now-line span{font-size:11px; font-weight:700; color:#ff453a; font-variant-numeric:tabular-nums;}
+  .now-line::before{content:""; width:8px; height:8px; border-radius:50%; background:#ff453a;}
+
+  /* ---- schedule detail: two panes ---- */
+  .sheet.wide{max-width:1040px;}
+  .sched-detail{display:flex; gap:20px; align-items:flex-start;}
+  .pane{flex:1; min-width:0;}
+  .pane-list{display:flex; flex-direction:column;}
+  .filters{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+  .filters select,.filters input{padding:8px 10px; font-size:13px;}
+  .filters input{flex:1; min-width:120px;}
+  .addrow{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--line);}
+  .addrow select,.addrow input{padding:8px 9px; font-size:13px;}
+  .addrow input[type=text],.addrow #adText{flex:1; min-width:120px;}
+  .table-body{max-height:60vh; overflow-y:auto;}
+  .trow{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line);}
+  .trow.struck .ttext{text-decoration:line-through; color:var(--muted);}
+  .trow.done .ttext{color:var(--muted);}
+  .tmain{flex:1; min-width:0;}
+  .ttext{font-size:14px;}
+  .tmeta{display:flex; gap:6px; align-items:center; margin-top:4px; flex-wrap:wrap;}
+  .tmeta .mini{padding:3px 6px; font-size:11px; border-radius:8px; color:var(--muted);}
+  .grp-h{margin:14px 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:0.04em;}
+
+  /* ---- calendar ---- */
+  .cal-head{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .cal-head h4{flex:1; text-align:center; font-size:15px;}
+  .cal-nav{width:32px; height:32px; border-radius:50%; background:var(--bg); border:1px solid var(--line); font-size:15px;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+  .cal-dow{font-size:10px; color:var(--muted); text-align:center; padding:2px 0; text-transform:uppercase;}
+  .cal-cell{aspect-ratio:1; border:1px solid var(--line); border-radius:10px; padding:4px; font-size:12px; cursor:pointer; position:relative; display:flex; flex-direction:column;}
+  .cal-cell:hover{border-color:var(--accent);}
+  .cal-cell.other{opacity:0.35;}
+  .cal-cell.today{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .cal-cell.sel{outline:2px solid var(--accent);}
+  .cal-dots{margin-top:auto; display:flex; gap:2px; flex-wrap:wrap;}
+  .cal-dot{width:5px; height:5px; border-radius:50%;}
+  .cal-day-items{margin-top:12px;}
+  .cal-day-items .litem{padding:6px 0;}
+
+  /* ---- habits detail: fit one screen ---- */
+  .habit-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px 16px;}
+  .hcard h4{font-size:13px; margin-bottom:4px;}
+  .hbars{display:flex; align-items:flex-end; gap:2px; height:40px;}
+  .hbars .b{flex:1; border-radius:2px 2px 0 0; min-height:3px;}
+
+  @media (max-width:760px){
+    .sched-detail{flex-direction:column;}
+    .sheet.wide{max-width:640px;}
+    .wk-analytics{flex-direction:column;}
+  }
+
+  /* ---- workout infill ---- */
+  #workoutBody{max-height:420px; overflow-y:auto;}
+  .wk-daysel select{padding:8px 10px; font-size:13px;}
+  .wk-group{font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); margin:12px 0 6px; font-weight:600;}
+  .wk-ex{margin-bottom:10px;}
+  .wk-exn{font-size:13px; margin-bottom:4px;}
+  .wk-sets{display:flex; gap:6px; flex-wrap:wrap;}
+  .wk-box{width:56px; text-align:center; padding:8px 4px; font-size:13px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--text);}
+  .wk-box:focus{border-color:var(--accent);}
+  .wk-analytics{display:flex; gap:20px; align-items:flex-start;}
+  .wk-analytics .pane{flex:1; min-width:0;}
+  .pbar{height:8px; background:var(--line); border-radius:6px; overflow:hidden;}
+  .pfill{height:100%; background:var(--work); border-radius:6px;}
+  .wk-cell-done{color:#30d158; font-weight:700;}
+
+  /* ---- notes accordion ---- */
+  .acc{border-bottom:1px solid var(--line);}
+  .acc-h{display:flex; justify-content:space-between; align-items:center; padding:12px 2px; cursor:pointer; font-weight:600; font-size:15px;}
+  .acc-h::before{content:"▸"; margin-right:8px; color:var(--muted); transition:transform .15s;}
+  .acc.open .acc-h::before{transform:rotate(90deg);}
+  .acc-b{display:none; padding:0 2px 12px;}
+  .acc.open .acc-b{display:block;}
+  .acc-b pre{white-space:pre-wrap; font-family:inherit; font-size:14px; margin:0; color:var(--text);}
+
+  /* ---- recipe book ---- */
+  .ph{display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--muted);}
+  .recipe-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px;}
+  .bcard{cursor:pointer; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--bg); transition:transform .15s;}
+  .bcard:hover{transform:translateY(-2px);}
+  .bcard .ph{height:110px; border-radius:0; background-size:cover; background-position:center;}
+  .bcard-b{padding:9px 11px;}
+  .bcard .rn{font-size:14px; font-weight:600; line-height:1.25;}
+  .recipe-hero{height:200px; border-radius:16px; background-size:cover; background-position:center; margin-bottom:14px;}
+  .rsec{font-size:15px; margin:16px 0 6px;}
+  .rlist{margin:0; padding-left:22px;} .rlist li{margin:4px 0; font-size:14px;}
+
+  /* ---- timeline (day-block drag editor) ---- */
+  .tl-wrap{position:relative; margin-top:14px; border:1px solid var(--line); border-radius:14px; background:var(--bg); overflow:hidden; touch-action:none; user-select:none;}
+  .tl-tick{position:absolute; left:0; right:0; border-top:1px dashed var(--line); padding-left:6px;}
+  .tl-tick span{font-size:10px; color:var(--muted); background:var(--bg); padding-right:4px;}
+  .tl-block{position:absolute; left:58px; right:8px; background:color-mix(in srgb, var(--accent) 22%, transparent); border:1px solid var(--accent); border-radius:8px; cursor:grab; overflow:hidden;}
+  .tl-label{font-size:12px; font-weight:600; padding:3px 6px; pointer-events:none;}
+  .tl-time{font-weight:400; color:var(--muted);}
+  .tl-handle{position:absolute; left:0; right:0; height:9px; cursor:ns-resize;}
+  .tl-handle.top{top:0;} .tl-handle.bot{bottom:0;}
+  .tl-block.sel{outline:2px solid var(--accent); outline-offset:1px; z-index:2;}
+  .tl-edit{background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:12px;}
+  .tl-edit label{display:block; font-size:11px; color:var(--muted); margin-bottom:4px;}
+  .tl-edit input,.tl-edit select{padding:7px 8px; font-size:13px;}
+  .seg{display:inline-flex; background:var(--line); border-radius:10px; padding:3px; gap:3px;}
+  .seg button{padding:7px 12px; font-size:13px; border-radius:8px; color:var(--muted); font-weight:500;}
+  .seg button.on{background:var(--panel-solid); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,0.08);}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <button class="logo" onclick="goHome()">LIFE</button>
+    <div class="hspace"></div>
+    <div class="clock" id="clock" title="Current time"></div>
+    <button id="connectPill" class="pill" onclick="connect()">
+      <span class="dot" id="statusDot"></span><span class="lbl" id="statusLbl">Connect Drive</span>
+    </button>
+    <button class="iconbtn" onclick="openSettings()" title="Settings">⚙︎</button>
+  </div>
+</header>
+
+<div class="wrap" id="app">
+  <div class="greet">
+    <h1 id="greetTitle">Hello</h1>
+    <p id="greetSub">Connect your Drive to load your life.</p>
+  </div>
+
+  <div class="grid" id="dashGrid">
+    <!-- Daily Schedule (click → full To-Do + calendar) -->
+    <section class="tile span8 clickable" id="tile-schedule" onclick="openSchedule()">
+      <div class="tile-h"><span class="em">🗓️</span><h3>Daily Schedule</h3><span class="cta" id="schedDate"></span></div>
+      <div class="tbody" id="scheduleBody"><div class="empty">Auto-schedules from your tasks & habits. Tap to see the full to-do & calendar.</div></div>
+    </section>
+
+    <!-- Habits -->
+    <section class="tile span4 clickable" id="tile-habits" onclick="openHabits()">
+      <div class="tile-h"><span class="em">✅</span><h3>Habits</h3><span class="cta">History ›</span></div>
+      <div class="tbody" id="habitsBody"><div class="empty">No habits yet.</div></div>
+    </section>
+
+    <!-- Learn -->
+    <section class="tile span4 clickable" id="tile-learn" onclick="openLearn()">
+      <div class="tile-h"><span class="em">📚</span><h3>Learn</h3><span class="cta">All ›</span></div>
+      <div class="tbody" id="learnBody"><div class="empty">Clip articles into learn.md.</div></div>
+    </section>
+
+    <!-- Food -->
+    <section class="tile span6 clickable" id="tile-food" onclick="openRecipes()">
+      <div class="tile-h"><span class="em">🍳</span><h3>Food</h3><span class="cta">Recipe book ›</span></div>
+      <div class="tbody" id="foodBody"><div class="empty">Add recipes to recipes.md.</div></div>
+    </section>
+
+    <!-- Upcoming -->
+    <section class="tile span6" id="tile-upcoming">
+      <div class="tile-h"><span class="em">📅</span><h3>Upcoming</h3><span class="cta">Events</span></div>
+      <div class="tbody" id="upcomingBody"><div class="empty">Tasks with dates show here.</div></div>
+    </section>
+
+    <!-- Workout -->
+    <section class="tile span6 clickable" id="tile-workout" onclick="openWorkout()">
+      <div class="tile-h"><span class="em">🏋️</span><h3>Workout</h3><span class="cta">Log & history ›</span></div>
+      <div class="tbody" id="workoutBody"><div class="empty">Log a workout to begin.</div></div>
+    </section>
+
+    <!-- Notes -->
+    <section class="tile span6" id="tile-notes">
+      <div class="tile-h"><span class="em">🗒️</span><h3>Notes</h3><span class="cta clickable" onclick="openNotes()" style="cursor:pointer">Open all ›</span></div>
+      <textarea id="noteText" rows="3" placeholder="Jot anything… start with 'Home:' or 'Journal:' to file it under a section, otherwise it lands in the running log." style="width:100%; margin-top:8px; resize:vertical;"></textarea>
+      <div style="margin-top:8px"><button class="btn small" onclick="addNote()">Save note</button></div>
+    </section>
+  </div>
+</div>
+
+<!-- Overlay for detail sheets -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeOverlay()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   LIFE dashboard — Google Drive-backed, zero hardcoded data.
+   All content lives in Markdown files in your Drive.
+   ============================================================ */
+
+const SCOPES = 'https://www.googleapis.com/auth/drive';
+const CATS = ['Chores','Work','Projects','Social','Health'];
+const CAT_COLOR = {Chores:'var(--chores)',Work:'var(--work)',Projects:'var(--projects)',Social:'var(--social)',Health:'var(--health)',Habit:'var(--habit)'};
+
+const DEFAULT_WINDOWS = { Work:{start:'09:00',end:'17:00'}, Health:{start:'17:00',end:'18:30'},
+  Projects:{start:'18:30',end:'19:30'}, Social:{start:'19:30',end:'20:30'}, Chores:{start:'20:30',end:'22:00'} };
+// recurring daily time blocks (non-checklist routine — breakfast, lunch, sleep…)
+const DEFAULT_BLOCKS = [
+  {label:'Breakfast', start:'07:00', end:'07:30'},
+  {label:'Lunch', start:'12:00', end:'13:00'},
+  {label:'Read', start:'21:00', end:'21:30'},
+  {label:'Sleep', start:'22:30', end:'23:30'},
+];
+/* ============================================================
+   BAKED-IN CONFIG — pre-connect the app to your Drive on every device.
+   Fill in your OAuth Client ID and each file's Drive link (or share URL) here.
+   Any device that opens the app is then already pointed at your files; the only
+   per-device step is a one-tap Google sign-in. localStorage edits on a device
+   override these, but blanks fall back to what's baked in below.
+   (Use Drive links here — local file paths are per-device and won't sync.)
+   ============================================================ */
+const BAKED = {
+  clientId: '1034830629781-0o4pn37eqfk7qm9qjf1pcnvob4e1mkmk.apps.googleusercontent.com',
+  // Point at ONE Drive folder; the app reads every .md in it and routes by name
+  // (tasks.md → To-Do, workouts.md → Workout, etc.). This is the simplest cross-device setup.
+  folder: 'https://drive.google.com/drive/folders/1hZjm_xElSPrzUZtGe-81asCwZ2pH39jH',
+  // Optional per-file overrides (leave blank when using a folder):
+  files: {
+    tasks:'', habits:'', workouts:'', learn:'', recipes:'', upcoming:'', notes:''
+  }
+};
+
+let CONFIG = load('life.config', { clientId:'', folder:'', files:{}, dayStart:'06:00', dayEnd:'23:30',
+  defaultDuration:30, catWindows:JSON.parse(JSON.stringify(DEFAULT_WINDOWS)), dayBlocks:JSON.parse(JSON.stringify(DEFAULT_BLOCKS)) });
+// merge baked-in defaults: only fill values this device hasn't set itself
+if(BAKED.clientId && !CONFIG.clientId) CONFIG.clientId = BAKED.clientId;
+if(BAKED.folder && !CONFIG.folder) CONFIG.folder = BAKED.folder;
+CONFIG.files = CONFIG.files || {};
+Object.keys(BAKED.files||{}).forEach(k=>{ if(BAKED.files[k] && !CONFIG.files[k]) CONFIG.files[k]=BAKED.files[k]; });
+if(!CONFIG.catWindows) CONFIG.catWindows = JSON.parse(JSON.stringify(DEFAULT_WINDOWS));
+if(!CONFIG.dayBlocks) CONFIG.dayBlocks = JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
+if(!CONFIG.defaultDuration) CONFIG.defaultDuration = 30;
+const GRACE_MS = 5*60*1000;   // 5-minute delay before a checked task gets crossed out
+const GRACE = {};             // line -> timestamp when it becomes struck
+let TOKEN = null;                 // OAuth access token (only needed for Drive sources)
+let tokenClient = null;
+let localHandles = {};            // key -> FileSystemFileHandle (desktop: read + write in place)
+let localFiles = {};              // key -> File (fallback when File System Access API is absent: read-only)
+let IO = load('life.io', {});     // key -> {read:isoTime, write:isoTime} last access
+let DATA = { tasks:[], habitDefs:[], habitLog:{}, workouts:{}, plan:[], planRaw:'', learn:[], recipes:[], upcoming:[], notes:'' };
+
+/* ---------- tiny helpers ---------- */
+function load(k,f){ try{ return Object.assign({}, f, JSON.parse(localStorage.getItem(k))||{}); }catch(e){ return f; } }
+function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+function el(id){ return document.getElementById(id); }
+function toast(msg){ const t=el('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function todayStr(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function fileIdFromLink(link){ if(!link) return ''; const m=String(link).match(/[-\w]{25,}/); return m?m[0]:''; }
+
+/* File keys the app understands */
+const FILE_KEYS = [
+  ['tasks','Tasks & To-Do','tasks.md'],
+  ['habits','Habits','habits.md'],
+  ['workouts','Workout (program + log)','workouts.md'],
+  ['learn','Learn / clipped articles','learn.md'],
+  ['recipes','Recipes index','recipes.md'],
+  ['upcoming','Upcoming events (optional)','upcoming.md'],
+  ['notes','Notes / journal','notes.md'],
+];
+
+/* ============================================================
+   SOURCES — each file box holds EITHER a Drive link OR a local path.
+   The app detects which, reads/writes the right way, and can mix them
+   (e.g. To-Do on Drive, Journal local). Local files use the File System
+   Access API so they can be read AND written in place on desktop.
+   ============================================================ */
+function fid(key){ const v=(CONFIG.files[key]||'').trim(); return isLocalPath(v)?'':fileIdFromLink(v); }
+function isLocalPath(v){
+  if(!v) return false; v=v.trim();
+  if(/^https?:\/\//i.test(v) || /drive\.google|docs\.google/i.test(v)) return false;
+  return /^(file:\/\/|\/|~\/|\.\.?\/|[A-Za-z]:[\\/])/.test(v) || v.includes('\\') || /\.(md|markdown|txt)$/i.test(v);
+}
+// what backs a given key right now
+function sourceType(key){
+  if(localHandles[key] || localFiles[key]) return 'local';
+  const v=(CONFIG.files[key]||'').trim();
+  if(v){ if(isLocalPath(v)) return 'local'; if(fileIdFromLink(v)) return 'drive'; }
+  if(driveIdFor(key)) return 'drive';      // discovered in the folder
+  if(folderIdVal()) return 'drive';        // folder configured — file is resolvable or will be created on write
+  return 'none';
+}
+function localReady(key){ return !!(localHandles[key] || localFiles[key]); }
+function basename(key){ const f=FILE_KEYS.find(x=>x[0]===key); return f?f[2]:key+'.md'; }
+
+/* ---- Drive FOLDER mode: point at one folder, route its .md files by name ---- */
+let FOLDER_IDS = {};   // key -> fileId discovered by scanning the folder
+function folderIdVal(){ return fileIdFromLink(CONFIG.folder||''); }
+function routeKey(filename){
+  const n=(filename||'').toLowerCase();
+  if(n.startsWith('.')) return '';                 // ignore macOS ._ metadata & other dotfiles
+  if(/workout/.test(n)) return 'workouts';
+  if(/task|to-?do/.test(n)) return 'tasks';
+  if(/habit/.test(n)) return 'habits';
+  if(/learn/.test(n)) return 'learn';
+  if(/recipe/.test(n)) return 'recipes';
+  if(/upcoming|event/.test(n)) return 'upcoming';
+  if(/note|journal/.test(n)) return 'notes';
+  return '';
+}
+function driveIdFor(key){
+  const explicit=(CONFIG.files[key]||'').trim();
+  if(explicit && !isLocalPath(explicit)){ const id=fileIdFromLink(explicit); if(id) return id; }
+  return FOLDER_IDS[key]||'';
+}
+async function discoverFolder(){
+  const f=folderIdVal(); if(!f || !TOKEN) return;
+  const q=encodeURIComponent(`'${f}' in parents and trashed=false`);
+  const r=await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=1000&orderBy=name`,
+    { headers:{ Authorization:'Bearer '+TOKEN } });
+  if(!r.ok) throw new Error('Drive folder list '+r.status);
+  const j=await r.json(); FOLDER_IDS={};
+  (j.files||[]).forEach(fl=>{ const name=fl.name||''; const key=routeKey(name); if(!key) return;
+    if(name.toLowerCase()===key+'.md' || !FOLDER_IDS[key]) FOLDER_IDS[key]=fl.id; });  // exact name wins
+}
+async function driveCreate(folderId, name, content){
+  const boundary='lifebnd'+Date.now();
+  const meta={ name, parents:[folderId], mimeType:'text/markdown' };
+  const body=`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`+JSON.stringify(meta)+
+    `\r\n--${boundary}\r\nContent-Type: text/markdown\r\n\r\n`+(content||'')+`\r\n--${boundary}--`;
+  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+    { method:'POST', headers:{ Authorization:'Bearer '+TOKEN, 'Content-Type':'multipart/related; boundary='+boundary }, body });
+  if(!r.ok) throw new Error('Drive create '+r.status);
+  return (await r.json()).id;
+}
+
+/* ---- Google Drive ---- */
+function initGis(){
+  if(!window.google || !google.accounts || !CONFIG.clientId) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CONFIG.clientId, scope: SCOPES,
+    callback: (resp)=>{ if(resp && resp.access_token){ TOKEN=resp.access_token; loadAll(); } }
+  });
+}
+function connectDrive(){
+  if(!CONFIG.clientId){ openSettings(); toast('Add your Google OAuth Client ID first'); return; }
+  if(!tokenClient) initGis();
+  if(!tokenClient){ toast('Google library still loading — try again'); return; }
+  tokenClient.requestAccessToken({ prompt: TOKEN?'':'consent' });
+}
+async function driveRead(fileId){
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+    { headers:{ Authorization:'Bearer '+TOKEN } });
+  if(!r.ok) throw new Error('Drive read '+r.status);
+  return await r.text();
+}
+async function driveWrite(fileId, text){
+  const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,
+    { method:'PATCH', headers:{ Authorization:'Bearer '+TOKEN, 'Content-Type':'text/markdown' }, body:text });
+  if(!r.ok) throw new Error('Drive write '+r.status);
+  return true;
+}
+
+/* ---- Local files (File System Access API, with file-input fallback) ---- */
+const FS_OK = !!window.showOpenFilePicker;
+async function attachLocal(key){
+  if(FS_OK){
+    try{
+      const [h] = await window.showOpenFilePicker({ multiple:false,
+        types:[{description:'Markdown', accept:{'text/markdown':['.md','.markdown','.txt'],'text/plain':['.txt']}}] });
+      localHandles[key]=h;
+      await idbSet('h_'+key, h);
+      if(!(CONFIG.files[key]||'').trim()){ CONFIG.files[key]=h.name; save('life.config',CONFIG); }
+      const inp=el('cfg_'+key); if(inp && !inp.value.trim()) inp.value=h.name;
+      const badge=el('src_'+key); if(badge) badge.textContent='local ✓';
+      toast(key+' attached — '+h.name);
+      await loadOne(key);
+    }catch(e){ if(e && e.name!=='AbortError') logErr(e); }
+  } else {
+    const inp=document.createElement('input'); inp.type='file'; inp.accept='.md,.markdown,.txt';
+    inp.onchange=async()=>{ if(inp.files[0]){ localFiles[key]=inp.files[0];
+      if(!(CONFIG.files[key]||'').trim()){ CONFIG.files[key]=inp.files[0].name; save('life.config',CONFIG); }
+      const b=el('src_'+key); if(b) b.textContent='local ✓ (read-only)';
+      toast(key+' attached — '+inp.files[0].name); await loadOne(key); } };
+    inp.click();
+  }
+}
+async function ensurePerm(h, mode){
+  const opt={mode:mode||'readwrite'};
+  if((await h.queryPermission(opt))==='granted') return true;
+  return (await h.requestPermission(opt))==='granted';
+}
+function markIO(key, kind){ IO[key]=IO[key]||{}; IO[key][kind]=new Date().toISOString(); save('life.io', IO); }
+async function readSource(key){
+  let text;
+  if(localHandles[key]){ await ensurePerm(localHandles[key],'read'); text=await (await localHandles[key].getFile()).text(); }
+  else if(localFiles[key]) text=await localFiles[key].text();
+  else { const id=driveIdFor(key); if(id) text=await driveRead(id); else throw new Error(key+': no source'); }
+  markIO(key,'read'); return text;
+}
+async function writeSource(key, md){
+  let how='none';
+  if(localHandles[key]){
+    if(!await ensurePerm(localHandles[key],'readwrite')) throw new Error('permission denied');
+    const w=await localHandles[key].createWritable(); await w.write(md); await w.close(); how='local';
+  }
+  else if(sourceType(key)==='local'){ downloadFile(basename(key), md); how='download'; } // read-only local → save a copy
+  else {
+    let id=driveIdFor(key);
+    if(!id && folderIdVal() && TOKEN){ id=await driveCreate(folderIdVal(), basename(key), md); FOLDER_IDS[key]=id; how='drive'; }
+    else if(id){ await driveWrite(id, md); how='drive'; }
+  }
+  if(how!=='none') markIO(key,'write');
+  return how;
+}
+
+/* apply parsed text into DATA for a key */
+function applyText(key, text){
+  if(key==='tasks') DATA.tasks=parseTasks(text);
+  else if(key==='habits') parseHabits(text);
+  else if(key==='workouts') parseWorkoutFile(text);
+  else if(key==='learn') DATA.learn=parseLearn(text);
+  else if(key==='recipes') DATA.recipes=parseRecipes(text);
+  else if(key==='upcoming') DATA.upcomingFile=parseUpcoming(text);
+  else if(key==='notes') DATA.notes=text;
+}
+function downloadFile(name, text){
+  const b=new Blob([text],{type:'text/markdown'}), u=URL.createObjectURL(b);
+  const a=document.createElement('a'); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+
+/* IndexedDB — remembers local file handles across reloads */
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open('life-fs',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('h'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbSet(k,v){ const db=await idb(); return new Promise((res,rej)=>{ const t=db.transaction('h','readwrite'); t.objectStore('h').put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
+async function idbGet(k){ const db=await idb(); return new Promise((res)=>{ const t=db.transaction('h','readonly'); const q=t.objectStore('h').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); }); }
+async function idbDel(k){ const db=await idb(); return new Promise((res)=>{ const t=db.transaction('h','readwrite'); t.objectStore('h').delete(k); t.oncomplete=()=>res(); }); }
+async function restoreHandles(){
+  const found=[];
+  for(const [key] of FILE_KEYS){ try{ const h=await idbGet('h_'+key); if(h){ localHandles[key]=h; found.push(key); } }catch(e){} }
+  return found;
+}
+
+/* ---- unified load / status ---- */
+function status(){
+  const drive=FILE_KEYS.some(([k])=>sourceType(k)==='drive');
+  const local=FILE_KEYS.some(([k])=>sourceType(k)==='local');
+  const driveLive = drive && TOKEN;
+  const localLive = FILE_KEYS.some(([k])=>localReady(k));
+  const on = driveLive || localLive;
+  el('statusDot').classList.toggle('on', on);
+  let lbl='Connect';
+  if(driveLive && localLive) lbl='Drive + local';
+  else if(driveLive) lbl='Drive connected';
+  else if(localLive) lbl='Local files';
+  else if(drive && !TOKEN) lbl='Connect Drive';
+  else if(local) lbl='Attach files';
+  el('statusLbl').textContent=lbl;
+}
+function setStatus(){ status(); }  // back-comp
+
+async function loadOne(key){
+  try{ applyText(key, await readSource(key)); reindex(); renderAll(); status(); }
+  catch(e){ console.warn(e); }
+}
+async function loadAll(){
+  if(folderIdVal() && TOKEN){ try{ await discoverFolder(); }catch(e){ logErr(e); } }  // scan the folder first
+  let any=false;
+  for(const [key] of FILE_KEYS){
+    const st=sourceType(key);
+    if(st==='none') continue;
+    if(st==='local' && !localReady(key)){                // path typed but not attached yet
+      const v=(CONFIG.files[key]||'').trim(); if(v) toast(key+': tap 📁 Attach to grant access');
+      continue;
+    }
+    if(st==='drive'){ if(!TOKEN) continue; if(!driveIdFor(key)) continue; }  // file not in folder yet (created on first write)
+    try{ applyText(key, await readSource(key)); any=true; }
+    catch(e){ console.warn(e); logErr(new Error(key+': '+e.message)); }
+  }
+  reindex(); renderAll(); status();
+  if(any) toast('Loaded');
+}
+/* main pill: grant local permissions (needs this click) then connect Drive if used */
+async function connect(){
+  let did=false;
+  for(const key in localHandles){ try{ if(await ensurePerm(localHandles[key],'readwrite')) did=true; }catch(e){} }
+  const needDrive=FILE_KEYS.some(([k])=>sourceType(k)==='drive');
+  if(needDrive){ connectDrive(); }
+  else { status(); await loadAll(); if(!did && !FILE_KEYS.some(([k])=>localReady(k))) openSettings(); }
+}
+function logErr(e){ console.error(e); toast(e.message||('error: '+e)); }
+
+/* ============================================================
+   MARKDOWN PARSERS  (formats documented in README + templates)
+   ============================================================ */
+// strip <!-- ... --> comment blocks so example lines in templates aren't parsed as data
+function stripComments(md){ return (md||'').replace(/<!--[\s\S]*?-->/g,''); }
+
+// tasks.md line:  - [ ] (P3) [Work] Task text @2026-07-25 ~60m
+function parseTasks(md){
+  md=stripComments(md);
+  const out=[];
+  md.split('\n').forEach((ln,i)=>{
+    const m = ln.match(/^\s*-\s*\[([ xX])\]\s*(.*)$/);
+    if(!m) return;
+    let rest=m[2], done=m[1].toLowerCase()==='x';
+    let pri=3, cat='Work', date='', time='', dur=CONFIG.defaultDuration, doneDate='';
+    let pm=rest.match(/\((URGENT|P[0-5])\)/i); if(pm){ const v=pm[1].toUpperCase(); pri=v==='URGENT'?0:+v.slice(1); rest=rest.replace(pm[0],''); }
+    let cm=rest.match(/\[([^\]]+)\]/);  if(cm){ cat=normCat(cm[1]); rest=rest.replace(cm[0],''); }
+    let done_m=rest.match(/✓(\d{4}-\d{2}-\d{2})/); if(done_m){ doneDate=done_m[1]; rest=rest.replace(done_m[0],''); }
+    let dm=rest.match(/@(\d{4}-\d{2}-\d{2})/); if(dm){ date=dm[1]; rest=rest.replace(dm[0],''); }
+    let tm=rest.match(/@(\d{1,2}):(\d{2})\s*(am|pm)?/i);
+    if(tm){ let hh=+tm[1]; const ap=(tm[3]||'').toLowerCase(); if(ap==='pm'&&hh<12)hh+=12; if(ap==='am'&&hh===12)hh=0; time=String(hh).padStart(2,'0')+':'+tm[2]; rest=rest.replace(tm[0],''); }
+    let um=rest.match(/~(\d+)m/); if(um){ dur=+um[1]; rest=rest.replace(um[0],''); }
+    out.push({ line:i, done, pri, cat, date, time, dur, doneDate, text:rest.trim() });
+  });
+  return out;
+}
+function normCat(c){ c=(c||'').trim(); const hit=CATS.find(x=>x.toLowerCase()===c.toLowerCase()); return hit||'Work'; }
+
+// habits.md — ## Definitions (- Name @07:00) and ## Log (- 2026-07-21: Name, Name)
+function parseHabits(md){
+  md=stripComments(md);
+  const defs=[], log={}; let section='';
+  md.split('\n').forEach(ln=>{
+    const h=ln.match(/^##\s*(.+)/); if(h){ section=h[1].toLowerCase(); return; }
+    if(section.includes('def')){
+      const m=ln.match(/^\s*-\s*(.+?)(?:\s*@(\d{1,2}:\d{2}))?\s*$/);
+      if(m && m[1]) defs.push({ name:m[1].trim(), time:m[2]||'' });
+    } else if(section.includes('log')){
+      const m=ln.match(/^\s*-\s*(\d{4}-\d{2}-\d{2})\s*:\s*(.*)$/);
+      if(m) log[m[1]] = m[2].split(',').map(s=>s.trim()).filter(Boolean);
+    }
+  });
+  DATA.habitDefs=defs; DATA.habitLog=log; return {defs,log};
+}
+
+// ONE workouts.md holds both the PROGRAM (day templates) and the LOG (dated entries).
+// Program day headers are non-date (## Push Day); log headers are dated (## 2026-07-23 — Push Day).
+// The program (everything above the first dated header) is kept verbatim; only the log is rewritten.
+function parseWorkoutFile(md){
+  const lines=(md||'').split('\n');
+  let splitIdx=-1;
+  for(let i=0;i<lines.length;i++){ if(/^##\s+\d{4}-\d{2}-\d{2}/.test(lines[i])){ splitIdx=i; break; } }
+  const planPart = splitIdx===-1 ? md : lines.slice(0,splitIdx).join('\n');
+  const logPart  = splitIdx===-1 ? '' : lines.slice(splitIdx).join('\n');
+  DATA.planRaw = planPart.replace(/\s+$/,'');
+  DATA.plan = parseWorkoutPlan(planPart);
+  DATA.workouts = parseWorkoutLog(logPart);
+}
+// LOG — one dated section, optional day label, per-set values (weights or times).
+function parseWorkoutLog(md){
+  md=stripComments(md);
+  const days={}; let cur='';
+  md.split('\n').forEach(ln=>{
+    const h=ln.match(/^##\s*(\d{4}-\d{2}-\d{2})\s*(?:[—-]\s*(.*))?$/);
+    if(h){ cur=h[1]; days[cur]={ day:(h[2]||'').trim(), ex:{} }; return; }
+    if(!cur) return;
+    const m=ln.match(/^\s*-\s*(.+?):\s*(.+)$/);
+    if(!m) return;
+    const name=m[1].trim(); let vals;
+    const legacy=m[2].match(/^(\d+)\s*x\s*(\d+)\s*(?:@\s*([\d.]+))?/i);
+    if(legacy){ const n=+legacy[1], w=legacy[3]||''; vals=Array(n).fill(w); }
+    else vals=m[2].split(',').map(s=>s.trim());
+    days[cur].ex[name]=vals;
+  });
+  return days;
+}
+// PROGRAM — day templates with groups/exercises/set-counts to infill.
+function parseWorkoutPlan(md){
+  md=stripComments(md);
+  const days=[], seen={}; let day=null, group=null;
+  md.split('\n').forEach(ln=>{
+    const dh=ln.match(/^##\s+(.+?)\s*$/);
+    if(dh){ const nm=dh[1].replace(/\s*[—-]\s*/,' — ').trim();
+      if(!/[A-Za-z]/.test(nm)){ day=null; return; }   // skip junk headers
+      if(seen[nm]){ day=null; return; }              // dedupe repeated weekly days — first occurrence wins
+      seen[nm]=1; day={ name:nm, groups:[] }; days.push(day); group=null; return; }
+    const gh=ln.match(/^\s*\*\*(.+?)\*\*\s*$/);
+    if(gh && day){ group={ name:gh[1].trim(), exercises:[] }; day.groups.push(group); return; }
+    const ex=ln.match(/^\s*-\s*(.+?)(?:\s*[—-]\s*(.*))?$/);
+    if(ex && day){
+      if(!group){ group={ name:'', exercises:[] }; day.groups.push(group); }
+      const name=ex[1].trim(); const meta=ex[2]||'';
+      let sets=3; const sm=meta.match(/(\d+)\s*sets?/i); if(sm) sets=+sm[1];
+      let reps=''; const rm=meta.match(/([\d]+\s*(?:min|reps?|sec)?)\s*(?:reps|×|x)?\s*(?:×|x)?/i);
+      const rr=meta.match(/^([^×x]+?)\s*(?:×|x)\s*\d+\s*sets?/i); if(rr) reps=rr[1].trim();
+      group.exercises.push({ name, sets, reps });
+    }
+  });
+  return days;
+}
+// learn.md — - [Title](url) — note
+function parseLearn(md){
+  md=stripComments(md);
+  const out=[];
+  md.split('\n').forEach(ln=>{
+    const m=ln.match(/^\s*-\s*\[([^\]]+)\]\(([^)]+)\)\s*(?:[—-]\s*(.*))?/);
+    if(m) out.push({ title:m[1], url:m[2], note:m[3]||'' });
+    else{ const p=ln.match(/^\s*-\s+(.+)/); if(p && !ln.includes('#')) out.push({ title:p[1], url:'', note:'' }); }
+  });
+  return out;
+}
+// recipes.md — full recipe book. Each recipe is a section:
+//   ## Name
+//   img: https://…            (optional)
+//   link: https://…           (optional source)
+//   ### Ingredients
+//   - …
+//   ### Steps
+//   1. …
+//   ### Tips
+//   - …
+// Back-compat: old index lines "- [Name](link) | img: url" become stub recipes.
+function parseRecipes(md){
+  md=stripComments(md);
+  const out=[]; let r=null, sub=null;
+  const flush=()=>{ if(r) out.push(r); };
+  md.split('\n').forEach(ln=>{
+    const h2=ln.match(/^##\s+(.+?)\s*$/);
+    if(h2){ flush(); r={ name:h2[1].trim(), img:'', link:'', ingredients:[], steps:[], tips:[] }; sub=null; return; }
+    if(r){
+      const meta=ln.match(/^\s*(img|image|link|source|url)\s*:\s*(\S.*)$/i);
+      if(meta){ const k=meta[1].toLowerCase(); if(k==='img'||k==='image') r.img=meta[2].trim(); else r.link=meta[2].trim(); return; }
+      const h3=ln.match(/^###\s+(.+?)\s*$/);
+      if(h3){ const s=h3[1].toLowerCase();
+        sub=/ingredient/.test(s)?'ingredients':/step|instruction|method|direction/.test(s)?'steps':/tip|note/.test(s)?'tips':null; return; }
+    }
+    // old index line "- [Name](link) | img: url" — only outside a subsection
+    if(sub===null){
+      const idx=ln.match(/^\s*-\s*\[([^\]]+)\]\(([^)]+)\)\s*(?:\|\s*img:\s*(\S+))?/);
+      if(idx){ flush(); r=null; out.push({ name:idx[1].trim(), link:idx[2], img:idx[3]||'', ingredients:[], steps:[], tips:[] }); return; }
+    }
+    const li=ln.match(/^\s*(?:[-*]|\d+[.)])\s+(.+)/);
+    if(li && r && sub) r[sub].push(li[1].trim());
+  });
+  flush();
+  return out;
+}
+// upcoming.md — - 2026-07-25: Event
+function parseUpcoming(md){
+  md=stripComments(md);
+  const out=[];
+  md.split('\n').forEach(ln=>{
+    const m=ln.match(/^\s*-\s*(\d{4}-\d{2}-\d{2})\s*:\s*(.+)/);
+    if(m) out.push({ date:m[1], text:m[2].trim() });
+  });
+  return out;
+}
+
+/* ============================================================
+   SERIALIZERS (write back to Drive)
+   ============================================================ */
+function tasksToMd(){
+  let s='# Tasks\n\n';
+  DATA.tasks.forEach(t=>{
+    s+=`- [${t.done?'x':' '}] (${t.pri===0?'URGENT':'P'+t.pri}) [${t.cat}] ${t.text}`;
+    if(t.date) s+=` @${t.date}`;
+    if(t.time) s+=` @${t.time}`;
+    if(t.dur && t.dur!==CONFIG.defaultDuration) s+=` ~${t.dur}m`;
+    if(t.done && t.doneDate) s+=` ✓${t.doneDate}`;
+    s+='\n';
+  });
+  return s;
+}
+function habitsToMd(){
+  let s='# Habits\n\n## Definitions\n';
+  DATA.habitDefs.forEach(h=> s+=`- ${h.name}${h.time?' @'+h.time:''}\n`);
+  s+='\n## Log\n';
+  Object.keys(DATA.habitLog).sort().forEach(d=> s+=`- ${d}: ${DATA.habitLog[d].join(', ')}\n`);
+  return s;
+}
+function workoutsToMd(){
+  let s=(DATA.planRaw||'# Workouts').replace(/\s+$/,'')+'\n';   // program kept verbatim
+  Object.keys(DATA.workouts).sort().reverse().forEach(d=>{
+    const rec=DATA.workouts[d]; s+=`\n## ${d}${rec.day?' — '+rec.day:''}\n`;
+    Object.keys(rec.ex).forEach(name=>{
+      const vals=(rec.ex[name]||[]).map(v=>String(v).trim());
+      if(vals.some(v=>v!=='')) s+=`- ${name}: ${vals.join(', ')}\n`;
+    });
+  });
+  return s;
+}
+function recipeSectionMd(r){
+  let s=`## ${r.name}\n`;
+  if(r.img) s+=`img: ${r.img}\n`;
+  if(r.link) s+=`link: ${r.link}\n`;
+  if(r.ingredients&&r.ingredients.length){ s+='### Ingredients\n'+r.ingredients.map(x=>'- '+x).join('\n')+'\n'; }
+  if(r.steps&&r.steps.length){ s+='### Steps\n'+r.steps.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n'; }
+  if(r.tips&&r.tips.length){ s+='### Tips\n'+r.tips.map(x=>'- '+x).join('\n')+'\n'; }
+  return s;
+}
+function recipesToMd(){ return '# Recipes\n\n'+DATA.recipes.map(recipeSectionMd).join('\n'); }
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderAll(){ renderGreeting(); renderSchedule(); renderTasks(); renderHabits(); renderWorkout(); renderLearn(); renderFood(); renderUpcoming(); }
+
+function renderGreeting(){
+  const h=new Date().getHours();
+  const part = h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  el('greetTitle').textContent = part;
+  const open = DATA.tasks.filter(t=>!t.done).length;
+  const live = !!TOKEN || FILE_KEYS.some(([k])=>localReady(k));
+  el('greetSub').textContent = live ? `${open} open task${open!==1?'s':''} · ${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}` : 'Connect Drive or attach local files — tap ⚙︎ to set sources.';
+}
+
+function catChip(cat){ return `<span class="chip cat" style="background:${CAT_COLOR[cat]||'var(--muted)'}">${cat}</span>`; }
+function priLabel(p){ return p===0?'URGENT':'P'+p; }
+function priColor(p){ return p===0?'#ff375f':p===1?'#ff375f':p===2?'#ff9f0a':'var(--muted)'; }
+function priChip(p){ return `<span class="pri" style="color:${priColor(p)};font-weight:${p<=1?800:600}">${priLabel(p)}</span>`; }
+const PRI=[0,1,2,3,4,5];
+function priOptions(sel){ return PRI.map(v=>`<option value="${v}" ${v===(sel==null?3:sel)?'selected':''}>${v===0?'🔴 URGENT':'P'+v}</option>`).join(''); }
+function catList(){ const s=new Set(CATS); DATA.tasks.forEach(t=>{ if(t.cat) s.add(t.cat); }); return [...s]; }
+function catOptions(sel){ return catList().map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join(''); }
+function struck(t){ return t.done && !(GRACE[t.line]>Date.now()); }
+
+// dashboard To-Do tile was merged into the schedule view; keep no-op if element absent
+function renderTasks(){ const box=el('tasksBody'); if(!box) return;
+  const open=DATA.tasks.filter(t=>!t.done).sort((a,b)=>a.pri-b.pri);
+  box.innerHTML = open.slice(0,6).map(t=>taskRow(t)).join('') || '<div class="empty">No open tasks.</div>';
+}
+function taskRow(t){
+  return `<div class="task ${t.done?'done':''}">
+    <div class="check ${t.done?'done':''}" onclick="toggleTask(${t.line})">${t.done?'✓':''}</div>
+    <div class="task-main">
+      <div class="task-title">${esc(t.text)}</div>
+      <div class="task-meta">${catChip(t.cat)}${priChip(t.pri)}${t.date?`<span class="chip">${t.date}</span>`:''}${t.time?`<span class="chip">${t.time}</span>`:''}</div>
+    </div></div>`;
+}
+
+/* --- auto-schedule ---
+   Order of precedence:
+   1. Habits with a set time (recurring anchors)
+   2. Tasks with a specific time (and/or today's date) — anchored, override priority
+   3. Remaining tasks packed by priority (URGENT first) into their CATEGORY time window
+*/
+function toMin(hhmm){ const [h,m]=String(hhmm).split(':').map(Number); return h*60+(m||0); }
+function toHHMM(min){ min=((min%1440)+1440)%1440; const h=Math.floor(min/60), m=min%60; const ap=h<12?'AM':'PM'; let hh=h%12; if(hh===0)hh=12; return `${hh}:${String(m).padStart(2,'0')} ${ap}`; }
+function nowMin(){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
+function catWindow(cat){ const w=(CONFIG.catWindows||{})[cat]; return (w&&w.start&&w.end)?{s:toMin(w.start),e:toMin(w.end)}:null; }
+
+function buildSchedule(){
+  const dayS=toMin(CONFIG.dayStart), dayE=toMin(CONFIG.dayEnd), today=todayStr();
+  const placed=[], hard=[];      // hard = time blocked for everyone
+  const catBlocks={};            // category -> [{s,e}] time windows to schedule that category's tasks into
+  // 0. daily time blocks. A block either names a routine (breakfast/sleep) OR carries a category.
+  (CONFIG.dayBlocks||[]).forEach(b=>{ const s=toMin(b.start), e=toMin(b.end); if(e<=s) return;
+    if(b.cat && CATS.includes(b.cat)){ (catBlocks[b.cat]=catBlocks[b.cat]||[]).push({s,e}); }  // window, not blocked
+    else { placed.push({min:s,dur:e-s,title:b.label||'Block',cat:'Routine',color:'#8e8e93',block:true}); hard.push({s,e}); }
+  });
+  // 1. habit anchors
+  DATA.habitDefs.filter(h=>h.time).forEach(h=>{ const m=toMin(h.time);
+    placed.push({min:m,dur:30,title:h.name,cat:'Habit',color:CAT_COLOR.Habit,habit:h.name}); hard.push({s:m,e:m+30}); });
+  // include tasks completed TODAY so they stay on the schedule (struck) until end of day
+  const todays = DATA.tasks.filter(t=>(!t.done || t.doneDate===today) && (!t.date || t.date===today));
+  // 2. fixed-time tasks
+  todays.filter(t=>t.time).forEach(t=>{ const m=toMin(t.time), dur=t.dur||CONFIG.defaultDuration;
+    placed.push({min:m,dur,title:t.text,cat:t.cat,color:CAT_COLOR[t.cat],line:t.line,fixed:true}); hard.push({s:m,e:m+dur}); });
+  hard.sort((a,b)=>a.s-b.s);
+  // every category-block interval (used to keep OTHER categories out of a reserved window)
+  const allCatIvals=[]; Object.keys(catBlocks).forEach(c=>catBlocks[c].forEach(iv=>allCatIvals.push({s:iv.s,e:iv.e,cat:c})));
+  // 3. flexible tasks, globally by priority, each into its own category's window(s)
+  const flex = todays.filter(t=>!t.time).sort((a,b)=>a.pri-b.pri || (a.date||'~').localeCompare(b.date||'~'));
+  const occupied=[...hard];
+  for(const t of flex){
+    const dur=t.dur||CONFIG.defaultDuration;
+    const windows = (catBlocks[t.cat]&&catBlocks[t.cat].length) ? catBlocks[t.cat].slice().sort((a,b)=>a.s-b.s)
+                  : (catWindow(t.cat) ? [catWindow(t.cat)] : [{s:dayS,e:dayE}]);
+    const excl = occupied.concat(allCatIvals.filter(iv=>iv.cat!==t.cat));   // avoid other categories' reserved blocks
+    let slot=null;
+    for(const w of windows){ slot=findSlot(Math.max(dayS,w.s), Math.min(dayE,w.e), dur, excl); if(slot!==null) break; }
+    if(slot===null) slot=findSlot(dayS, dayE, dur, excl);   // spill to any free time (still avoiding reserved windows)
+    if(slot===null) continue;
+    placed.push({min:slot,dur,title:t.text,cat:t.cat,color:CAT_COLOR[t.cat],line:t.line});
+    occupied.push({s:slot,e:slot+dur}); occupied.sort((a,b)=>a.s-b.s);
+  }
+  return placed.sort((a,b)=>a.min-b.min);
+}
+function findSlot(from,end,dur,anchors){
+  let t=from;
+  while(t+dur<=end){
+    const clash=anchors.find(a=>t<a.e && (t+dur)>a.s);
+    if(!clash) return t;
+    t=clash.e;
+  }
+  return null;
+}
+
+function renderSchedule(){
+  const sd=el('schedDate'); if(sd) sd.textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  const box=el('scheduleBody'); if(!box) return;
+  const blocks=buildSchedule();
+  if(!blocks.length){ box.innerHTML='<div class="empty">Add tasks & habits to auto-build your day.</div>'; return; }
+  const nm=nowMin(); let html=''; let nowIn=false;
+  for(const b of blocks){
+    if(!nowIn && b.min>nm){ html+=`<div class="now-line"><span>${toHHMM(nm)}</span></div>`; nowIn=true; }
+    html+=schedRowHTML(b);
+  }
+  if(!nowIn) html+=`<div class="now-line"><span>${toHHMM(nm)}</span></div>`;
+  box.innerHTML=html;
+}
+function schedRowHTML(b){
+  const isTask=b.line!=null, isHabit=!!b.habit;
+  const t=isTask?DATA.tasks.find(x=>x.line===b.line):null;
+  const done = isHabit ? (DATA.habitLog[todayStr()]||[]).includes(b.habit) : (t?t.done:false);
+  const cls = done ? (isTask && !struck(t) ? 'sdone' : 'sdone struck') : '';
+  const onclick = isTask?`toggleTask(${b.line})`:isHabit?`toggleHabit('${esc(b.habit).replace(/'/g,"\\'")}')`:'';
+  const check = onclick
+    ? `<div class="check sm ${done?'done':''}" onclick="event.stopPropagation();${onclick}">${done?'✓':''}</div>`
+    : `<div style="width:20px;flex-shrink:0"></div>`;
+  return `<div class="sched-row ${cls}">
+      <div class="sched-time">${toHHMM(b.min)}</div>${check}
+      <div class="sched-body"><div class="cbar" style="background:${b.color}"></div>
+        <div><div class="sched-title">${esc(b.title)}</div>
+          <div class="sched-cat">${b.cat}${b.fixed?' · fixed':''} · ${b.dur}m</div></div>
+      </div></div>`;
+}
+
+function renderHabits(){
+  const box=el('habitsBody');
+  if(!DATA.habitDefs.length){ box.innerHTML='<div class="empty">Define habits in habits.md.</div>'; return; }
+  const today=DATA.habitLog[todayStr()]||[];
+  box.innerHTML = DATA.habitDefs.map(h=>{
+    const done=today.includes(h.name);
+    return `<div class="habit" onclick="event.stopPropagation();toggleHabit('${esc(h.name)}')">
+      <div class="habit-check ${done?'done':''}">${done?'✓':''}</div>
+      <div>${esc(h.name)}</div>${h.time?`<div class="htime">${h.time}</div>`:''}</div>`;
+  }).join('');
+}
+
+/* ---------- WORKOUT ----------
+   Program (workout-plan.md) defines days → groups → exercises → set count.
+   Log (workouts.md) stores per-set values by date. The tile shows a day of the
+   program as a grid of boxes (one column per set) that you infill; each change
+   writes today's entry instantly. Days cycle in program order — the suggested
+   day is always the next one after your last logged session (never skips). */
+let _wkDay=null;
+function planDayNames(){ return DATA.plan.map(d=>d.name); }
+function suggestedDay(){
+  const names=planDayNames(); if(!names.length) return '';
+  const today=todayStr();
+  if(DATA.workouts[today] && DATA.workouts[today].day) return DATA.workouts[today].day;
+  const dates=Object.keys(DATA.workouts).filter(d=>DATA.workouts[d]&&DATA.workouts[d].day).sort();
+  if(!dates.length) return names[0];
+  const idx=names.indexOf(DATA.workouts[dates[dates.length-1]].day);
+  return names[(idx+1)%names.length];
+}
+function curWorkoutDay(){ if(_wkDay && DATA.plan.some(d=>d.name===_wkDay)) return _wkDay; _wkDay=suggestedDay(); return _wkDay; }
+function setWorkoutDay(v){ _wkDay=v; renderWorkout(); if(el('wkForm')) el('wkForm').innerHTML=workoutFormHTML(v); }
+function valNum(v){ if(v==null) return 0; v=String(v).trim(); if(v.includes(':')){ const p=v.split(':').map(Number); return (p[0]||0)*60+(p[1]||0); } const n=parseFloat(v); return isNaN(n)?0:n; }
+function lastValueFor(exName, setIdx){
+  const dates=Object.keys(DATA.workouts).filter(d=>d<todayStr()).sort().reverse();
+  for(const d of dates){ const v=(DATA.workouts[d].ex||{})[exName]; if(v && v[setIdx]!=null && v[setIdx]!=='') return v[setIdx]; }
+  return '';
+}
+function daySelect(sel){
+  return `<select onchange="setWorkoutDay(this.value)" onclick="event.stopPropagation()">`+
+    DATA.plan.map(d=>`<option ${d.name===sel?'selected':''}>${esc(d.name)}</option>`).join('')+`</select>`+
+    `<span class="muted" style="font-size:12px;margin-left:8px">next up: ${esc(suggestedDay())}</span>`;
+}
+function workoutFormHTML(dayName){
+  const day=DATA.plan.find(d=>d.name===dayName); if(!day) return '<div class="empty">Pick a workout day.</div>';
+  const today=DATA.workouts[todayStr()];
+  let h='';
+  day.groups.forEach(g=>{
+    if(g.name) h+=`<div class="wk-group">${esc(g.name)}</div>`;
+    g.exercises.forEach(ex=>{
+      const tv = today && today.ex[ex.name] ? today.ex[ex.name] : null;
+      h+=`<div class="wk-ex"><div class="wk-exn">${esc(ex.name)}${ex.reps?`<span class="muted"> · ${esc(ex.reps)}</span>`:''}</div><div class="wk-sets">`;
+      for(let i=0;i<ex.sets;i++){
+        const last=lastValueFor(ex.name,i);
+        const val = tv && tv[i]!=null ? tv[i] : last;
+        h+=`<input class="wk-box" value="${esc(val)}" placeholder="${esc(last||'–')}" data-ex="${esc(ex.name)}" data-set="${i}" data-day="${esc(dayName)}" onchange="logWorkoutBox(this)" onclick="event.stopPropagation()">`;
+      }
+      h+=`</div></div>`;
+    });
+  });
+  return h;
+}
+function renderWorkout(){
+  const box=el('workoutBody'); if(!box) return;
+  if(!DATA.plan.length){
+    box.innerHTML='<div class="empty">Add your program to the top of <b>workouts.md</b>, then attach it in ⚙︎ Settings.<br>Format: <code>## Day</code>, <code>**Group**</code>, <code>- Exercise — 3 sets</code>.</div>';
+    return;
+  }
+  const day=curWorkoutDay();
+  box.innerHTML = `<div class="wk-daysel" onclick="event.stopPropagation()" style="margin-bottom:8px">${daySelect(day)}</div>`+workoutFormHTML(day);
+}
+async function logWorkoutBox(input){
+  if(!guard('workouts')) return;
+  const dayName=input.dataset.day;
+  const boxes=[...document.querySelectorAll('.wk-box')].filter(b=>b.dataset.day===dayName);
+  const ex={};
+  boxes.forEach(b=>{ const n=b.dataset.ex; ex[n]=ex[n]||[]; ex[n][+b.dataset.set]=b.value.trim(); });
+  DATA.workouts[todayStr()]={ day:dayName, ex };
+  await persist('workouts', workoutsToMd(), 'Workout logged');
+  if(el('wkCalWrap')) renderWkCalendar();
+  if(el('wkTableWrap')) renderWkTable();
+  if(el('wkProgress')) renderWkProgress();
+}
+
+function renderLearn(){
+  const box=el('learnBody');
+  if(!DATA.learn.length){ box.innerHTML='<div class="empty">Clip articles into learn.md.</div>'; return; }
+  box.innerHTML = DATA.learn.slice(0,5).map(a=>`<div class="litem"><span class="em">📖</span><div>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>`:esc(a.title)}${a.note?`<div class="muted" style="font-size:12px">${esc(a.note)}</div>`:''}</div></div>`).join('');
+}
+
+function renderFood(){
+  const box=el('foodBody'); if(!box) return;
+  if(!DATA.recipes.length){ box.innerHTML='<div class="empty">Tap to open your recipe book and add recipes.</div>'; return; }
+  box.innerHTML = `<div class="food-scroll">`+DATA.recipes.slice(0,12).map((r,i)=>`
+    <div class="recipe" onclick="event.stopPropagation();openRecipe(${i})">
+      <div class="ph" style="${r.img?`background-image:url('${esc(r.img)}')`:''}">${r.img?'':'🍽️'}</div>
+      <div class="rn">${esc(r.name)}</div></div>`).join('')+`</div>`;
+}
+
+/* ---------- RECIPES: book view, full card, edit, import-from-link ---------- */
+function openRecipes(){
+  let h=sheetHead('Recipe Book');
+  h+=`<div class="addrow" style="border:none;padding-bottom:0">
+      <input id="newRname" type="text" placeholder="Recipe name" style="flex:1">
+      <input id="newRurl" type="text" placeholder="link to import (optional)" style="flex:1">
+      <button class="btn small" onclick="addRecipe()">Add</button>
+      ${DATA.recipes.length?`<button class="btn ghost small" onclick="recommendRecipe()">🎲 Recommend</button>`:''}</div>
+      <div class="hint" style="margin:6px 0 14px">Add a recipe by name (then open it to type or import details), or paste a link to auto-fill it.</div>`;
+  h+= DATA.recipes.length
+    ? `<div class="recipe-grid">`+DATA.recipes.map((r,i)=>`
+        <div class="bcard" onclick="openRecipe(${i})">
+          <div class="ph" style="${r.img?`background-image:url('${esc(r.img)}')`:''}">${r.img?'':'🍽️'}</div>
+          <div class="bcard-b"><div class="rn">${esc(r.name)}</div>
+            <div class="muted" style="font-size:12px">${(r.ingredients.length+r.steps.length)?(r.ingredients.length+' ingr · '+r.steps.length+' steps'):'tap to fill'}</div></div>
+        </div>`).join('')+`</div>`
+    : '<div class="empty">No recipes yet. Add one above.</div>';
+  openOverlay(h); el('sheet').classList.add('wide');
+}
+function recommendRecipe(){ if(!DATA.recipes.length) return; openRecipe(Math.floor(Math.random()*DATA.recipes.length)); }
+function openRecipe(i){
+  const r=DATA.recipes[i]; if(!r) return;
+  let h=sheetHead(esc(r.name));
+  if(r.img) h+=`<div class="recipe-hero" style="background-image:url('${esc(r.img)}')"></div>`;
+  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn ghost small" onclick="openRecipes()">‹ Book</button>
+      ${r.link?`<a class="btn ghost small" href="${esc(r.link)}" target="_blank" rel="noopener">Source ↗</a>`:''}
+      <button class="btn ghost small" onclick="editRecipe(${i})">✎ Edit</button>
+      <button class="btn ghost small" onclick="deleteRecipe(${i})">Delete</button></div>`;
+  const list=(title,arr,ord)=> (arr&&arr.length)?`<h4 class="rsec">${title}</h4>${ord?'<ol class="rlist">':'<ul class="rlist">'}${arr.map(x=>`<li>${esc(x)}</li>`).join('')}${ord?'</ol>':'</ul>'}`:'';
+  h+=`<div id="recipeView">`+
+     ((r.ingredients.length||r.steps.length||r.tips.length)
+       ? list('Ingredients',r.ingredients)+list('Steps',r.steps,true)+list('Tips',r.tips)
+       : `<div class="empty">No details yet — paste a link below to import, or Edit to type them in.</div>`)+
+     `</div>`;
+  h+=`<div class="divider"></div><div class="field"><label>Update this recipe from a link</label>
+      <div style="display:flex;gap:8px"><input id="impUrl" type="text" value="${esc(r.link||'')}" placeholder="https://…recipe page" style="flex:1">
+      <button class="btn small" onclick="importRecipe(${i})">Fetch</button></div>
+      <div class="hint">Reads ingredients & steps from the page via a public reader service (the URL is sent to that service). If it can't, the link is saved and you can Edit manually. A photo is added only when the page provides one that matches the recipe.</div></div>`;
+  openOverlay(h); el('sheet').classList.add('wide');
+}
+function editRecipe(i){
+  const r=DATA.recipes[i]; const view=el('recipeView'); if(!view) return;
+  view.innerHTML=`<textarea id="recipeEdit" style="width:100%;min-height:340px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5">${esc(recipeSectionMd(r))}</textarea>
+    <div style="margin-top:8px;display:flex;gap:8px"><button class="btn small" onclick="saveRecipeEdit(${i})">Save</button><button class="btn ghost small" onclick="openRecipe(${i})">Cancel</button></div>
+    <div class="hint" style="margin-top:6px">Format: <code>## Name</code>, optional <code>img:</code>/<code>link:</code>, then <code>### Ingredients</code>, <code>### Steps</code>, <code>### Tips</code>.</div>`;
+}
+async function saveRecipeEdit(i){
+  if(!guard('recipes')) return;
+  const md=el('recipeEdit').value;
+  const parsed=parseRecipes('# Recipes\n'+md);
+  if(parsed.length) DATA.recipes[i]=Object.assign({img:'',link:'',ingredients:[],steps:[],tips:[]}, parsed[0]);
+  await persist('recipes', recipesToMd(), 'Recipe saved');
+  renderFood(); openRecipe(i);
+}
+async function addRecipe(){
+  if(!guard('recipes')) return;
+  const name=(el('newRname').value||'').trim(); if(!name){ toast('Enter a recipe name'); return; }
+  const link=(el('newRurl').value||'').trim();
+  DATA.recipes.push({ name, img:'', link, ingredients:[], steps:[], tips:[] });
+  const i=DATA.recipes.length-1;
+  await persist('recipes', recipesToMd(), 'Recipe added'); renderFood();
+  if(link){ openRecipe(i); importRecipe(i); } else openRecipe(i);
+}
+async function deleteRecipe(i){
+  if(!DATA.recipes[i]) return;
+  if(!confirm('Delete "'+DATA.recipes[i].name+'"?')) return;
+  if(!guard('recipes')) return;
+  DATA.recipes.splice(i,1);
+  await persist('recipes', recipesToMd(), 'Recipe deleted'); renderFood(); openRecipes();
+}
+async function importRecipe(i){
+  const r=DATA.recipes[i]; if(!r) return;
+  const url=((el('impUrl')&&el('impUrl').value)||r.link||'').trim();
+  if(!url){ toast('Paste a link first'); return; }
+  if(!guard('recipes')) return;
+  r.link=url; toast('Fetching recipe…');
+  try{
+    const data=await fetchRecipe(url, r.name);
+    if(data.ingredients&&data.ingredients.length) r.ingredients=data.ingredients;
+    if(data.steps&&data.steps.length) r.steps=data.steps;
+    if(data.tips&&data.tips.length) r.tips=data.tips;
+    if(data.img) r.img=data.img;
+    if(data.name && (!r.name||/^new recipe$/i.test(r.name))) r.name=data.name;
+    await persist('recipes', recipesToMd(), 'Imported from link');
+    renderFood(); openRecipe(i);
+  }catch(e){
+    console.warn('recipe import',e);
+    await persist('recipes', recipesToMd(), 'Saved link — couldn’t auto-read');
+    toast('Couldn’t read that page — link saved; use Edit to add details');
+    openRecipe(i);
+  }
+}
+/* fetch + parse a recipe page (browser CORS → use a public reader proxy) */
+async function proxyText(u){ const r=await fetch(u); if(!r.ok) throw new Error('fetch '+r.status); return await r.text(); }
+async function fetchRecipe(url, name){
+  // 1) raw HTML → schema.org JSON-LD Recipe (most accurate)
+  try{
+    const html=await proxyText('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+    const ld=extractRecipeLd(html); if(ld) return ldToRecipe(ld);
+  }catch(e){ /* fall through */ }
+  // 2) readable markdown fallback
+  const md=await proxyText('https://r.jina.ai/'+url);
+  return mdToRecipe(md, name);
+}
+function extractRecipeLd(html){
+  const blocks=[...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  for(const b of blocks){
+    let json; try{ json=JSON.parse(b[1].trim()); }catch(_){ continue; }
+    const arr=Array.isArray(json)?json:(json['@graph']||[json]);
+    for(const o of arr){ const t=o&&o['@type']; if(t&&(t==='Recipe'||(Array.isArray(t)&&t.includes('Recipe')))) return o; }
+  }
+  return null;
+}
+function ldToRecipe(o){
+  const ingredients=(o.recipeIngredient||o.ingredients||[]).map(String).map(s=>s.trim()).filter(Boolean);
+  let steps=[]; const ri=o.recipeInstructions;
+  if(typeof ri==='string') steps=ri.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  else if(Array.isArray(ri)) ri.forEach(s=>{ if(typeof s==='string') steps.push(s.trim());
+    else if(s&&s.text) steps.push(String(s.text).trim());
+    else if(s&&s.itemListElement&&Array.isArray(s.itemListElement)) s.itemListElement.forEach(x=>x&&x.text&&steps.push(String(x.text).trim())); });
+  steps=steps.filter(Boolean);
+  let img=''; const im=o.image; if(typeof im==='string') img=im; else if(Array.isArray(im)&&im.length) img=(typeof im[0]==='string'?im[0]:im[0]&&im[0].url)||''; else if(im&&im.url) img=im.url;
+  return { name:(o.name||'').trim(), ingredients, steps, tips:[], img };
+}
+function mdToRecipe(md, name){
+  const lines=md.split('\n'); let sec=null; const out={ingredients:[],steps:[],tips:[],img:''};
+  for(const ln of lines){
+    const h=ln.match(/^#{1,6}\s+(.+)/) || ln.match(/^\*\*(.+?)\*\*\s*$/);
+    if(h){ const s=h[1].toLowerCase();
+      sec=/ingredient/.test(s)?'ingredients':/instruction|method|direction|step/.test(s)?'steps':/tip|note/.test(s)?'tips':null; continue; }
+    const li=ln.match(/^\s*(?:[-*•]|\d+[.)])\s+(.+)/);
+    if(li && sec){ const v=li[1].replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').trim(); if(v) out[sec].push(v); }
+  }
+  // image: only if its alt/URL shares a word with the recipe name ("matches the recipe")
+  const imgs=[...md.matchAll(/!\[([^\]]*)\]\((https?:[^)]+)\)/g)];
+  const words=(name||'').toLowerCase().split(/\W+/).filter(w=>w.length>=4);
+  for(const m of imgs){ const hay=(m[1]+' '+m[2]).toLowerCase(); if(words.some(w=>hay.includes(w))){ out.img=m[2]; break; } }
+  return out;
+}
+
+function renderUpcoming(){
+  const box=el('upcomingBody');
+  const fromTasks = DATA.tasks.filter(t=>!t.done && t.date).map(t=>({date:t.date,text:t.text}));
+  const all=[...fromTasks, ...(DATA.upcomingFile||[])]
+    .filter(e=>e.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  if(!all.length){ box.innerHTML='<div class="empty">No upcoming dated items.</div>'; return; }
+  box.innerHTML = all.map(e=>{
+    const d=new Date(e.date+'T00:00'); const day=d.getDate(); const mon=d.toLocaleString(undefined,{month:'short'});
+    return `<div class="litem"><div class="date-badge"><div class="d">${day}</div><div class="m">${mon}</div></div><div style="padding-top:4px">${esc(e.text)}</div></div>`;
+  }).join('');
+}
+
+/* ============================================================
+   ACTIONS (write to Drive)
+   ============================================================ */
+// a key is usable if a local file is attached, or it's a Drive source and we have a token
+function ready(key){ return localReady(key) || (sourceType(key)==='drive' && !!TOKEN); }
+function guard(key){
+  if(ready(key)) return true;
+  const st=sourceType(key);
+  if(st==='none'){ toast('Add a Drive link or local path for '+key+' in Settings'); openSettings(); }
+  else if(st==='local'){ toast('Tap 📁 Attach for '+key+' in Settings'); openSettings(); }
+  else { toast('Connect Drive first'); connect(); }
+  return false;
+}
+
+// add from the schedule/to-do detail view
+async function addTaskDetail(){
+  const text=el('adText').value.trim(); if(!text) return;
+  if(!guard('tasks')) return;
+  const cat=el('adCat').value, pri=+el('adPri').value, date=el('adDate').value||'', time=el('adTime').value||'';
+  DATA.tasks.push({ line:-1, done:false, pri, cat, date, time, dur:CONFIG.defaultDuration, text });
+  el('adText').value='';
+  reindex(); refreshTasksUI();
+  await persist('tasks', tasksToMd(), 'Task added');
+}
+// set a specific date/time on a task (from the table or calendar) — reschedules it
+async function setSchedule(line, field, val){
+  const t=DATA.tasks.find(x=>x.line===line); if(!t) return;
+  t[field]=val||''; refreshTasksUI();
+  await persist('tasks', tasksToMd(), 'Rescheduled');
+}
+async function toggleTask(line){
+  const t=DATA.tasks.find(x=>x.line===line); if(!t) return;
+  t.done=!t.done;
+  if(t.done){ t.doneDate=todayStr(); GRACE[line]=Date.now()+GRACE_MS; setTimeout(()=>{ renderSchedule(); if(el('schedTableBody')) renderSchedTable(); }, GRACE_MS+250); }
+  else { t.doneDate=''; delete GRACE[line]; }
+  refreshTasksUI();
+  await persist('tasks', tasksToMd(), t.done?'Done — crosses out in 5 min':'Reopened');
+}
+function refreshTasksUI(){ renderTasks(); renderSchedule(); renderUpcoming(); renderGreeting();
+  if(el('schedTableBody')) renderSchedTable(); if(el('calWrap')) renderCalendar(); }
+function reindex(){ DATA.tasks.forEach((t,i)=>t.line=i); }
+
+async function toggleHabit(name){
+  if(!guard('habits')) return;
+  const d=todayStr(); DATA.habitLog[d]=DATA.habitLog[d]||[];
+  const i=DATA.habitLog[d].indexOf(name);
+  if(i>=0) DATA.habitLog[d].splice(i,1); else DATA.habitLog[d].push(name);
+  renderHabits(); renderSchedule();
+  await persist('habits', habitsToMd(), 'Habit updated');
+}
+
+async function persist(key, md, okMsg){
+  try{
+    const how=await writeSource(key, md);
+    applyText(key, md);
+    if(okMsg) toast(okMsg + (how==='download'?' — saved a copy':how==='none'?' (no source set)':''));
+    status();
+  }catch(e){ logErr(e); }
+}
+
+/* ============================================================
+   DETAIL SHEETS
+   ============================================================ */
+function openOverlay(html){ el('sheet').classList.remove('wide'); el('sheet').innerHTML=html; el('overlay').classList.add('show'); }
+function closeOverlay(){ el('overlay').classList.remove('show'); }
+function sheetHead(title){ return `<div class="sheet-h"><h2>${title}</h2><button class="closebtn" onclick="closeOverlay()">✕</button></div>`; }
+
+/* ---- Schedule detail: full To-Do table (left) + calendar (right) ---- */
+let calMonth = new Date(); calMonth.setDate(1);
+let calSel = todayStr();
+function openSchedule(){
+  const html = sheetHead('Daily Schedule &middot; To-Do')+`
+    <div class="sched-detail">
+      <div class="pane pane-list">
+        <div class="filters">
+          <select id="fType" onchange="renderSchedTable()"><option value="">All types</option>${catOptions()}</select>
+          <select id="fPri" onchange="renderSchedTable()"><option value="">All priorities</option>${priOptions(null)}</select>
+          <input id="fQ" placeholder="Search tasks…" oninput="renderSchedTable()">
+        </div>
+        <div class="addrow">
+          <select id="adCat">${catOptions()}</select>
+          <select id="adPri">${priOptions(3)}</select>
+          <input id="adDate" type="date" title="Optional date">
+          <input id="adTime" type="time" title="Optional time">
+          <input id="adText" type="text" placeholder="New task…" onkeydown="if(event.key==='Enter')addTaskDetail()">
+          <button class="btn small" onclick="addTaskDetail()">Add</button>
+        </div>
+        <div id="schedTableBody" class="table-body"></div>
+      </div>
+      <div class="pane pane-cal">
+        <div style="margin-bottom:10px"><button class="btn ghost small" onclick="openDayEditor()">🕐 Edit daily time blocks</button></div>
+        <div id="calWrap"></div></div>
+    </div>`;
+  el('sheet').innerHTML=html; el('sheet').classList.add('wide'); el('overlay').classList.add('show');
+  renderSchedTable(); renderCalendar();
+}
+function renderSchedTable(){
+  const box=el('schedTableBody'); if(!box) return;
+  const fType=el('fType')?el('fType').value:'', fPri=el('fPri')?el('fPri').value:'', q=(el('fQ')?el('fQ').value:'').toLowerCase();
+  let items=DATA.tasks.filter(t=>
+    (!fType||t.cat===fType) && (fPri===''||t.pri===+fPri) && (!q||t.text.toLowerCase().includes(q)));
+  const groups=catList().map(c=>({c, items:items.filter(t=>t.cat===c).sort((a,b)=>a.done-b.done||a.pri-b.pri||(a.time||'~').localeCompare(b.time||'~'))})).filter(g=>g.items.length);
+  if(!groups.length){ box.innerHTML='<div class="empty">No matching tasks.</div>'; return; }
+  box.innerHTML=groups.map(g=>`<div class="grp-h" style="color:${CAT_COLOR[g.c]||'var(--muted)'}">${g.c} · ${g.items.filter(t=>!t.done).length} open</div>`+
+    g.items.map(schedTaskRow).join('')).join('');
+}
+function schedTaskRow(t){
+  return `<div class="trow ${t.done?'done':''} ${struck(t)?'struck':''}">
+    <div class="check sm ${t.done?'done':''}" onclick="toggleTask(${t.line})">${t.done?'✓':''}</div>
+    <div class="tmain">
+      <div class="ttext">${esc(t.text)}</div>
+      <div class="tmeta">${priChip(t.pri)}
+        <input class="mini" type="date" value="${t.date||''}" onchange="setSchedule(${t.line},'date',this.value)">
+        <input class="mini" type="time" value="${t.time||''}" onchange="setSchedule(${t.line},'time',this.value)">
+      </div>
+    </div></div>`;
+}
+function calItems(iso){
+  const fromTasks=DATA.tasks.filter(t=>t.date===iso).map(t=>({cat:t.cat,text:t.text,time:t.time,line:t.line}));
+  const fromEvents=(DATA.upcomingFile||[]).filter(e=>e.date===iso).map(e=>({cat:'Event',text:e.text}));
+  return [...fromTasks,...fromEvents];
+}
+function renderCalendar(){
+  const wrap=el('calWrap'); if(!wrap) return;
+  const y=calMonth.getFullYear(), m=calMonth.getMonth();
+  const first=new Date(y,m,1), startDow=first.getDay(), days=new Date(y,m+1,0).getDate();
+  const monthName=calMonth.toLocaleString(undefined,{month:'long',year:'numeric'});
+  let cells='';
+  const dows=['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for(let i=0;i<startDow;i++) cells+=`<div class="cal-cell other"></div>`;
+  for(let d=1;d<=days;d++){
+    const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const items=calItems(iso);
+    const dots=items.slice(0,4).map(it=>`<span class="cal-dot" style="background:${CAT_COLOR[it.cat]||'var(--muted)'}"></span>`).join('');
+    cells+=`<div class="cal-cell ${iso===todayStr()?'today':''} ${iso===calSel?'sel':''}" onclick="pickDay('${iso}')">
+      <div>${d}</div><div class="cal-dots">${dots}</div></div>`;
+  }
+  const sel=calItems(calSel);
+  wrap.innerHTML=`
+    <div class="cal-head"><button class="cal-nav" onclick="calNav(-1)">‹</button><h4>${monthName}</h4><button class="cal-nav" onclick="calNav(1)">›</button></div>
+    <div class="cal-grid">${dows}${cells}</div>
+    <div class="cal-day-items">
+      <div class="grp-h">${new Date(calSel+'T00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</div>
+      ${sel.length?sel.map(it=>`<div class="litem"><span class="cal-dot" style="background:${CAT_COLOR[it.cat]||'var(--muted)'};width:8px;height:8px;margin-top:6px"></span><div>${it.time?`<b>${it.time}</b> `:''}${esc(it.text)} <span class="muted" style="font-size:12px">${it.cat}</span></div></div>`).join(''):'<div class="empty">Nothing scheduled. Click “Add” with this date to schedule.</div>'}
+    </div>`;
+}
+function calNav(delta){ calMonth.setMonth(calMonth.getMonth()+delta); renderCalendar(); }
+function pickDay(iso){ calSel=iso; if(el('adDate')) el('adDate').value=iso; if(el('adText')) el('adText').focus(); renderCalendar(); }
+
+function openHabits(){
+  let h=sheetHead('Habits · Last 14 days');
+  if(!DATA.habitDefs.length){ openOverlay(h+'<div class="empty">Define habits in habits.md.</div>'); return; }
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+  h+='<div class="habit-grid">';
+  DATA.habitDefs.forEach(hab=>{
+    const vals=days.map(d=>(DATA.habitLog[d]||[]).includes(hab.name)?1:0);
+    const pct=Math.round(vals.reduce((a,b)=>a+b,0)/days.length*100);
+    h+=`<div class="hcard"><h4>${esc(hab.name)} <span class="muted" style="font-weight:400;font-size:11px">· ${pct}%</span></h4>
+      <div class="hbars">`+vals.map(v=>`<div class="b" style="height:${v?100:10}%;background:${v?'var(--habit)':'var(--line)'}"></div>`).join('')+`</div></div>`;
+  });
+  h+='</div>';
+  openOverlay(h);
+}
+
+let wkCalMonth=new Date(); wkCalMonth.setDate(1);
+function openWorkout(){
+  let h=sheetHead('Workout');
+  if(!DATA.plan.length){ openOverlay(h+'<div class="empty">Add your program to the top of <b>workouts.md</b> (## Day, **Group**, - Exercise — N sets) and attach it in ⚙︎ Settings.</div>'); return; }
+  const day=curWorkoutDay();
+  h+=`<div class="wk-daysel" style="margin-bottom:10px">${daySelect(day)}</div><div id="wkForm">${workoutFormHTML(day)}</div>`;
+  h+='<div class="divider"></div>';
+  h+=`<div class="wk-analytics"><div class="pane"><h4 style="margin-bottom:8px">Consistency</h4><div id="wkCalWrap"></div></div>
+      <div class="pane"><div id="wkTableWrap"></div></div></div>`;
+  h+='<div class="divider"></div><h4 style="margin-bottom:8px">Progress by exercise</h4><div id="wkProgress" class="habit-grid"></div>';
+  openOverlay(h); el('sheet').classList.add('wide');
+  renderWkCalendar(); renderWkTable(); renderWkProgress();
+}
+function renderWkCalendar(){
+  const wrap=el('wkCalWrap'); if(!wrap) return;
+  const y=wkCalMonth.getFullYear(), m=wkCalMonth.getMonth();
+  const startDow=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  let cells=''; const dows=['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for(let i=0;i<startDow;i++) cells+=`<div class="cal-cell other"></div>`;
+  for(let d=1;d<=days;d++){
+    const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const done=!!DATA.workouts[iso];
+    cells+=`<div class="cal-cell ${iso===todayStr()?'today':''}" title="${done?esc(DATA.workouts[iso].day||'workout'):''}">
+      <div>${d}</div><div class="cal-dots">${done?'<span class="wk-cell-done">✓</span>':''}</div></div>`;
+  }
+  wrap.innerHTML=`<div class="cal-head"><button class="cal-nav" onclick="wkCalNav(-1)">‹</button><h4>${wkCalMonth.toLocaleString(undefined,{month:'long',year:'numeric'})}</h4><button class="cal-nav" onclick="wkCalNav(1)">›</button></div><div class="cal-grid">${dows}${cells}</div>`;
+}
+function wkCalNav(delta){ wkCalMonth.setMonth(wkCalMonth.getMonth()+delta); renderWkCalendar(); renderWkTable(); }
+function renderWkTable(){
+  const wrap=el('wkTableWrap'); if(!wrap) return;
+  const y=wkCalMonth.getFullYear(), m=wkCalMonth.getMonth();
+  const target=Math.ceil(new Date(y,m+1,0).getDate()/7);   // ~ weekly occurrences per month
+  const names=planDayNames(); const counts={}; names.forEach(n=>counts[n]=0);
+  Object.keys(DATA.workouts).forEach(d=>{ const dt=new Date(d+'T00:00');
+    if(dt.getFullYear()===y && dt.getMonth()===m){ const dn=DATA.workouts[d].day; if(dn in counts) counts[dn]++; } });
+  const totalDone=Object.values(counts).reduce((a,b)=>a+b,0), totalTarget=names.length*target;
+  const overall=totalTarget?Math.round(totalDone/totalTarget*100):0;
+  wrap.innerHTML=`<h4 style="margin-bottom:8px">${wkCalMonth.toLocaleString(undefined,{month:'long'})} completion · ${overall}%</h4>`+
+    names.map(n=>{ const pct=Math.min(100,Math.round(counts[n]/target*100));
+      return `<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(n)}</span><span class="muted">${counts[n]}/${target}</span></div>
+        <div class="pbar"><div class="pfill" style="width:${pct}%;background:${pct>=100?'#30d158':'var(--work)'}"></div></div></div>`;
+    }).join('');
+}
+function renderWkProgress(){
+  const wrap=el('wkProgress'); if(!wrap) return;
+  const byEx={};
+  Object.keys(DATA.workouts).sort().forEach(d=>{ const ex=DATA.workouts[d].ex||{};
+    Object.keys(ex).forEach(n=>{ const best=Math.max(0,...ex[n].map(valNum)); if(best>0){ (byEx[n]=byEx[n]||[]).push({d,best}); } }); });
+  const names=Object.keys(byEx).sort();
+  if(!names.length){ wrap.innerHTML='<div class="empty">Log a workout to see progress.</div>'; return; }
+  wrap.innerHTML=names.map(n=>{ const rows=byEx[n].slice(-12); const max=Math.max(1,...rows.map(r=>r.best));
+    return `<div class="hcard"><h4>${esc(n)}</h4><div class="hbars">`+
+      rows.map(r=>`<div class="b" style="height:${Math.round(r.best/max*100)||8}%;background:var(--work)" title="${r.d}: ${r.best}"></div>`).join('')+
+      `</div><div class="muted" style="font-size:11px;margin-top:4px">latest ${rows[rows.length-1].best}</div></div>`;
+  }).join('');
+}
+
+function openLearn(){
+  let h=sheetHead('Learn');
+  if(!DATA.learn.length) h+='<div class="empty">Clip articles into learn.md.</div>';
+  else h+=DATA.learn.map(a=>`<div class="litem"><span class="em">📖</span><div>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>`:esc(a.title)}${a.note?`<div class="muted" style="font-size:13px">${esc(a.note)}</div>`:''}</div></div>`).join('');
+  openOverlay(h);
+}
+
+function notesSections(md){
+  const lines=(md||'').split('\n'); const sections=[]; let cur=null, preamble=[];
+  lines.forEach(ln=>{ const h=ln.match(/^##\s+(.+)/);
+    if(h){ cur={name:h[1].trim(), body:[]}; sections.push(cur); }
+    else if(cur) cur.body.push(ln); else preamble.push(ln); });
+  return {preamble:preamble.join('\n'), sections};
+}
+function escapeRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+async function saveNote(raw){
+  raw=(raw||'').trim(); if(!raw) return;
+  if(!guard('notes')) return;
+  let md=DATA.notes||'# Notes\n';
+  let header='Log', text=raw;
+  const hm=raw.match(/^([A-Za-z][\w &/'-]{0,28}?):\s+([\s\S]+)/);
+  if(hm){ header=hm[1].trim(); text=hm[2].trim(); }
+  text=text.replace(/\n+/g,' / ');
+  const {sections}=notesSections(md);
+  const existing=sections.find(s=>s.name.toLowerCase()===header.toLowerCase());
+  const stamp=todayStr();
+  if(existing){ md=md.replace(new RegExp(`(^##\\s+${escapeRe(existing.name)}\\s*$)`,'m'), `$1\n- ${stamp}: ${text}`); }
+  else { md=md.replace(/\s*$/,'')+`\n\n## ${header}\n- ${stamp}: ${text}\n`; }
+  DATA.notes=md;
+  await persist('notes', md, 'Note saved');
+  if(el('notesFull')) el('notesFull').innerHTML=notesAccordion(notesSections(DATA.notes).sections);
+}
+async function addNote(){ const ta=el('noteText'); const v=ta.value; ta.value=''; await saveNote(v); }
+async function addNoteFrom(id){ const inp=el(id); const v=inp.value; inp.value=''; await saveNote(v); }
+function notesAccordion(sections){
+  if(!sections.length) return '<div class="empty">No notes yet. Jot one above.</div>';
+  return sections.map(s=>{ const body=s.body.join('\n').trim(); const count=s.body.filter(l=>l.trim()).length;
+    return `<div class="acc"><div class="acc-h" onclick="this.parentNode.classList.toggle('open')"><span>${esc(s.name)}</span><span class="muted">${count}</span></div>
+      <div class="acc-b"><pre>${esc(body||'—')}</pre></div></div>`;
+  }).join('');
+}
+function openNotes(){
+  const {sections}=notesSections(DATA.notes||'');
+  let h=sheetHead('Notes');
+  h+=`<div class="addrow" style="border:none;padding-bottom:0">
+      <input id="noteText2" type="text" placeholder="Jot a note…  ('Home: text' files it under Home)" onkeydown="if(event.key==='Enter')addNoteFrom('noteText2')" style="flex:1">
+      <button class="btn small" onclick="addNoteFrom('noteText2')">Add</button></div>
+      <div class="hint" style="margin:6px 0 12px">Tap a section to expand. New notes append to their section; a new "Header:" makes a new one.</div>
+      <div id="notesFull">${notesAccordion(sections)}</div>`;
+  openOverlay(h);
+}
+
+/* ---------- Daily time-block editor (drag to block off recurring routine) ---------- */
+const PXPM=0.8; let tlDrag=null, tlSel=null;
+function toHHMM24(min){ min=Math.max(0,Math.min(1439,Math.round(min))); return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'); }
+function openDayEditor(){
+  tlSel=null;
+  let h=sheetHead('Daily time blocks');
+  h+=`<div class="hint"><b>Drag</b> on the timeline to create a block; drag edges to resize, middle to move; <b>tap</b> to edit below. Two block types:<br>
+      • <b>🗂️ Tasks by category</b> — pulls the incomplete tasks of one category from tasks.md and fills this time slot with them, highest priority first (add two for two slots, e.g. Chores at lunch and dinner).<br>
+      • <b>🔁 Routine activity</b> — just a recurring named activity (breakfast, workout, sleep) that reserves the time; no task filtering.</div>
+      <div id="tlWrap" class="tl-wrap"></div>
+      <div id="tlEdit" style="margin-top:12px"></div>
+      <div style="margin-top:12px;display:flex;gap:10px"><button class="btn" onclick="saveDayBlocks()">Done</button>
+        <button class="btn ghost" onclick="tlSel=null;CONFIG.dayBlocks=JSON.parse(JSON.stringify(DEFAULT_BLOCKS));renderTimeline()">Reset defaults</button></div>`;
+  openOverlay(h); el('sheet').classList.add('wide'); renderTimeline();
+}
+function tlMinFromY(y, wrap){ const r=wrap.getBoundingClientRect(); return Math.round((toMin(CONFIG.dayStart)+(y-r.top)/PXPM)/5)*5; }
+function blockColor(b){ return (b.cat&&CAT_COLOR[b.cat]) ? CAT_COLOR[b.cat] : '#8e8e93'; }
+function renderTimeline(){
+  const wrap=el('tlWrap'); if(!wrap) return;
+  const dayS=toMin(CONFIG.dayStart), dayE=toMin(CONFIG.dayEnd);
+  wrap.style.height=((dayE-dayS)*PXPM)+'px';
+  let ticks='';
+  for(let m=Math.ceil(dayS/60)*60; m<=dayE; m+=60) ticks+=`<div class="tl-tick" style="top:${(m-dayS)*PXPM}px"><span>${toHHMM(m)}</span></div>`;
+  const blocks=(CONFIG.dayBlocks||[]).map((b,i)=>{ const s=toMin(b.start), e=toMin(b.end); const col=blockColor(b);
+    return `<div class="tl-block ${i===tlSel?'sel':''}" data-i="${i}" style="top:${(s-dayS)*PXPM}px;height:${Math.max(14,(e-s)*PXPM)}px;border-color:${col};background:color-mix(in srgb, ${col} 22%, transparent)">
+        <div class="tl-handle top" data-i="${i}" data-edge="top"></div>
+        <div class="tl-label">${esc(b.label||b.cat||'Block')}${b.cat?` <span class="chip cat" style="background:${col};font-size:10px">${b.cat}</span>`:''} <span class="tl-time">${b.start}–${b.end}</span></div>
+        <div class="tl-handle bot" data-i="${i}" data-edge="bot"></div></div>`; }).join('');
+  wrap.innerHTML=ticks+blocks;
+  wrap.onpointerdown=tlDown; wrap.onpointermove=tlMove; wrap.onpointerup=tlUp; wrap.onpointercancel=tlUp;
+  const ed=el('tlEdit'); if(ed) ed.innerHTML=tlEditorHTML();
+}
+function tlEditorHTML(){
+  if(tlSel==null || !CONFIG.dayBlocks[tlSel]) return '<div class="hint">Tap a block to edit it, or drag on the timeline to create one.</div>';
+  const b=CONFIG.dayBlocks[tlSel]; const isTasks=!!b.cat;
+  const nOpen = isTasks ? DATA.tasks.filter(t=>!t.done && t.cat===b.cat).length : 0;
+  const timeRow=`
+      <div><label>Start</label><input type="time" value="${b.start}" onchange="tlSet('start',this.value)"></div>
+      <div><label>End</label><input type="time" value="${b.end}" onchange="tlSet('end',this.value)"></div>
+      <button class="btn ghost small" onclick="tlDelete()">Delete</button>`;
+  return `<div class="tl-edit">
+    <div class="seg" style="margin-bottom:10px">
+      <button class="${!isTasks?'on':''}" onclick="tlSetType('routine')">🔁 Routine activity</button>
+      <button class="${isTasks?'on':''}" onclick="tlSetType('tasks')">🗂️ Tasks by category</button>
+    </div>
+    ${isTasks ? `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div style="flex:1;min-width:140px"><label>Category (from tasks.md)</label>
+        <select onchange="tlSet('cat',this.value)">
+          ${CATS.map(c=>`<option value="${c}" ${b.cat===c?'selected':''}>${c}</option>`).join('')}
+        </select></div>
+      ${timeRow}
+    </div>
+    <div class="hint" style="margin-top:6px">Incomplete <b>${esc(b.cat)}</b> tasks (${nOpen} open) auto-fill this block, highest priority first. Add another ${esc(b.cat)} block for a second slot (e.g. lunch and dinner).</div>`
+    : `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div style="flex:2;min-width:150px"><label>Activity name</label><input value="${esc(b.label||'')}" placeholder="Breakfast, Workout, Sleep…" oninput="CONFIG.dayBlocks[tlSel].label=this.value"></div>
+      ${timeRow}
+    </div>
+    <div class="hint" style="margin-top:6px">A recurring activity that just reserves this time every day — no task filtering. Tasks schedule around it.</div>`}
+  </div>`;
+}
+function tlSetType(type){ const b=CONFIG.dayBlocks[tlSel]; if(!b) return;
+  if(type==='tasks'){ b.cat=b.cat||CATS[0]; }         // becomes a task-category block
+  else { b.cat=''; }                                   // becomes a routine block
+  renderTimeline();
+}
+function tlSet(f,v){ const b=CONFIG.dayBlocks[tlSel]; if(!b) return;
+  if(f==='start'){ if(toMin(v)>=toMin(b.end)) { renderTimeline(); return; } b.start=v; }
+  else if(f==='end'){ if(toMin(v)<=toMin(b.start)) { renderTimeline(); return; } b.end=v; }
+  else b[f]=v;
+  renderTimeline();
+}
+function tlDelete(){ if(tlSel==null) return; CONFIG.dayBlocks.splice(tlSel,1); tlSel=null; renderTimeline(); }
+function tlDown(e){
+  const wrap=el('tlWrap'); const m=tlMinFromY(e.clientY, wrap);
+  const handle=e.target.closest('.tl-handle'); const blockEl=e.target.closest('.tl-block');
+  if(handle){ const i=+handle.dataset.i; tlSel=i; tlDrag={mode:'resize', i, edge:handle.dataset.edge}; renderTimeline(); }
+  else if(blockEl){ const i=+blockEl.dataset.i, b=CONFIG.dayBlocks[i];
+    tlDrag={mode:'move', i, grab:m-toMin(b.start), len:toMin(b.end)-toMin(b.start), moved:false}; }
+  else { CONFIG.dayBlocks.push({label:'', cat:'', start:toHHMM24(m), end:toHHMM24(m+30)});
+    tlSel=CONFIG.dayBlocks.length-1; tlDrag={mode:'resize', i:tlSel, edge:'bot', created:true}; renderTimeline(); }
+  try{ wrap.setPointerCapture(e.pointerId); }catch(_){}
+  e.preventDefault();
+}
+function tlMove(e){
+  if(!tlDrag) return; const wrap=el('tlWrap'); const m=tlMinFromY(e.clientY, wrap); const b=CONFIG.dayBlocks[tlDrag.i]; if(!b) return;
+  if(tlDrag.mode==='resize'){
+    if(tlDrag.edge==='top') b.start=toHHMM24(Math.min(m, toMin(b.end)-5));
+    else b.end=toHHMM24(Math.max(m, toMin(b.start)+5));
+  } else { tlDrag.moved=true; let ns=Math.max(toMin(CONFIG.dayStart), m-tlDrag.grab); b.start=toHHMM24(ns); b.end=toHHMM24(ns+tlDrag.len); }
+  renderTimeline();
+}
+function tlUp(){
+  if(tlDrag && tlDrag.mode==='move' && !tlDrag.moved){ tlSel=tlDrag.i; renderTimeline(); }  // tap a block → select + edit
+  tlDrag=null;
+}
+function saveDayBlocks(){
+  CONFIG.dayBlocks=(CONFIG.dayBlocks||[]).filter(b=>(b.label||b.cat)&&toMin(b.end)>toMin(b.start)).sort((a,b)=>toMin(a.start)-toMin(b.start));
+  save('life.config', CONFIG); closeOverlay(); renderSchedule(); toast('Day blocks saved');
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function srcBadge(k){
+  const st=sourceType(k);
+  if(localReady(k)) return `<span class="chip" style="background:var(--social);color:#fff">local ✓${FS_OK?'':' (read-only)'}</span>`;
+  if(st==='local') return `<span class="chip" style="background:var(--chores);color:#fff">local — attach ↓</span>`;
+  if(st==='drive') return `<span class="chip" style="background:var(--work);color:#fff">Drive</span>`;
+  return `<span class="chip">empty</span>`;
+}
+function fmtIO(iso){ if(!iso) return '—'; const d=new Date(iso);
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }
+function ioLine(k){ const io=IO[k]||{}; const path=(CONFIG.files[k]||'').trim();
+  return `${path?'from <code>'+esc(path)+'</code> · ':''}read ${fmtIO(io.read)} · wrote ${fmtIO(io.write)}`; }
+function openSettings(){
+  let h=sheetHead('Settings');
+  h+=`<div class="field"><label>Google OAuth Client ID <span class="muted">(only needed for Drive files)</span></label>
+    <input type="text" id="cfgClient" value="${esc(CONFIG.clientId)}" placeholder="xxxxx.apps.googleusercontent.com">
+    <div class="hint">From Google Cloud → Credentials → OAuth client (Web). Add this page's URL to <b>Authorized JavaScript origins</b>. Leave blank if you're only using local files.</div></div>`;
+  h+=`<div class="field" style="display:flex;gap:10px">
+      <div style="flex:1"><label>Day starts</label><input type="time" id="cfgStart" value="${esc(CONFIG.dayStart)}"></div>
+      <div style="flex:1"><label>Day ends</label><input type="time" id="cfgEnd" value="${esc(CONFIG.dayEnd)}"></div>
+      <div style="flex:1"><label>Default task min</label><input type="number" id="cfgDur" value="${CONFIG.defaultDuration}"></div>
+    </div>`;
+  h+=`<div class="divider"></div><h4 style="margin-bottom:4px">Category time windows <span class="muted" style="font-weight:400">(fallback)</span></h4>
+      <div class="hint" style="margin-bottom:10px">A default single window per type, used only when you haven't drawn a <b>category time block</b> in the schedule's <i>Edit daily time blocks</i> (those take precedence and can be multiple, e.g. Chores at lunch and dinner). Leave blank to allow any time.</div>`;
+  catList().forEach(c=>{ const w=(CONFIG.catWindows||{})[c]||{};
+    h+=`<div class="field" style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+        <div style="flex:1"><span class="chip cat" style="background:${CAT_COLOR[c]||'var(--muted)'}">${c}</span></div>
+        <input type="time" id="win_s_${c}" value="${esc(w.start||'')}" style="flex:1">
+        <span class="muted">to</span>
+        <input type="time" id="win_e_${c}" value="${esc(w.end||'')}" style="flex:1"></div>`;
+  });
+  h+=`<div class="divider"></div><h4 style="margin-bottom:4px">Drive folder</h4>
+      <div class="hint" style="margin-bottom:8px">Paste one Google Drive <b>folder</b> link that holds your <code>.md</code> files. The app reads them all and routes by name (<code>tasks.md</code>→To-Do, <code>workouts.md</code>→Workout, …), ignores macOS <code>._</code> files, and creates any missing file on first save. This is the simplest cross-device setup.</div>
+      <div class="field"><input type="text" id="cfgFolder" value="${esc(CONFIG.folder||'')}" placeholder="https://drive.google.com/drive/folders/FOLDER_ID">
+        <div class="hint" style="margin-top:4px">${folderIdVal()?('folder linked'+(Object.keys(FOLDER_IDS).length?' · found: '+Object.keys(FOLDER_IDS).join(', '):' · connect to scan')):'no folder set'}</div></div>`;
+  h+=`<div class="divider"></div><h4 style="margin-bottom:4px">Per-file overrides <span class="muted" style="font-weight:400">(optional)</span></h4>
+      <div class="hint" style="margin-bottom:12px">Only if you want a specific file on a different Drive link or kept <b>local</b> on this device (e.g. Journal). A value here overrides the folder for that file. For a local file, tap <b>📁 Attach</b> once${FS_OK?' — it then reads and writes in place':' (read-only on this browser; edits download a copy)'}.</div>`;
+  FILE_KEYS.forEach(([k,label,fname])=>{
+    h+=`<div class="field">
+        <label>${label} <span class="muted">(${fname})</span> <span id="src_${k}">${srcBadge(k)}</span></label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="cfg_${k}" value="${esc(CONFIG.files[k]||'')}" style="flex:1"
+             placeholder="Drive link  —or—  /Users/you/${fname}">
+          <button class="btn ghost small" type="button" onclick="attachLocal('${k}')" title="Attach a local file">📁</button>
+        </div>
+        <div class="hint" style="margin-top:4px">${ioLine(k)}</div></div>`;
+  });
+  h+=`<div style="display:flex;gap:10px;margin-top:10px"><button class="btn" onclick="saveSettings()">Save & load</button><button class="btn ghost" onclick="closeOverlay()">Cancel</button></div>`;
+  openOverlay(h);
+}
+function saveSettings(){
+  CONFIG.clientId=el('cfgClient').value.trim();
+  if(el('cfgFolder')) CONFIG.folder=el('cfgFolder').value.trim();
+  CONFIG.dayStart=el('cfgStart').value.trim()||'06:00';
+  CONFIG.dayEnd=el('cfgEnd').value.trim()||'22:30';
+  CONFIG.defaultDuration=+el('cfgDur').value||45;
+  CONFIG.catWindows=CONFIG.catWindows||{};
+  catList().forEach(c=>{ const s=el('win_s_'+c), e=el('win_e_'+c);
+    if(s&&e){ const sv=s.value.trim(), ev=e.value.trim();
+      if(sv&&ev) CONFIG.catWindows[c]={start:sv,end:ev}; else delete CONFIG.catWindows[c]; } });
+  FILE_KEYS.forEach(([k])=>{
+    const v=el('cfg_'+k).value.trim(); CONFIG.files[k]=v;
+    // if the box was cleared, drop any attached local handle for that key
+    if(!v){ delete localHandles[k]; delete localFiles[k]; idbDel('h_'+k); }
+  });
+  save('life.config', CONFIG);
+  initGis();
+  closeOverlay(); toast('Settings saved');
+  connect(); renderSchedule();
+}
+
+function goHome(){ closeOverlay(); window.scrollTo({top:0,behavior:'smooth'}); loadAll(); }
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+window.onGisLoad=function(){ initGis(); };
+(async function boot(){
+  renderGreeting(); tickClock();
+  // live clock in the header (opposite the LIFE logo)
+  setInterval(tickClock, 1000);
+  // load Google Identity (for any Drive sources)
+  const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; s.defer=true;
+  s.onload=()=>initGis(); document.head.appendChild(s);
+  // reconnect any previously-attached local files
+  const found = await restoreHandles();
+  status();
+  if(found.length){
+    // permission usually needs a click after reload — try silently, else prompt
+    let ok=true;
+    for(const k of found){ try{ if(!await ensurePerm(localHandles[k],'read')) ok=false; }catch(e){ ok=false; } }
+    if(ok){ loadAll(); } else { toast('Tap “'+(el('statusLbl').textContent)+'” to reconnect local files'); }
+  } else if(!CONFIG.clientId && !FILE_KEYS.some(([k])=>sourceType(k)!=='none')){
+    setTimeout(()=>toast('Tap ⚙︎ to add Drive links or local file paths'),600);
+  } else {
+    loadAll();
+  }
+  // keep the now-line and date moving through the day; roll over at midnight
+  let lastDay=todayStr();
+  setInterval(()=>{ renderSchedule(); const d=todayStr(); if(d!==lastDay){ lastDay=d; renderGreeting(); renderUpcoming(); } }, 60000);
+})();
+function tickClock(){ const c=el('clock'); if(!c) return; const d=new Date();
+  let h=d.getHours(); const ap=h<12?'AM':'PM'; let hh=h%12; if(hh===0)hh=12;
+  c.innerHTML=`${hh}:${String(d.getMinutes()).padStart(2,'0')}<small>:${String(d.getSeconds()).padStart(2,'0')} ${ap}</small>`;
+}
+</script>
+</body>
+</html>
